@@ -120,6 +120,13 @@ message TaskWorkSetDTO {
   string siteWorkSetId = 1;
   string workSetName = 2;
   string siteKey = 3; // 站点唯一身份键(identity 注册表分配);周边数据跨站寻址用,声明站点≠作品站点时为跨站引用(只读挂联,行不存在报错);空=作品所属站点(本站 upsert,行为不变)
+
+  // 契约 23 新增,全部 optional:不填=不写该列;填空串=清空(时间填 0=清空)
+  optional string siteAuthorId = 4;           // 站点作者标识
+  optional string siteWorkSetDescription = 5; // 站点简介
+  optional int64 siteUploadTime = 6;          // 站点侧上传时间(毫秒时间戳)
+  optional int64 siteUpdateTime = 7;          // 站点侧更新时间(毫秒时间戳)
+  optional string coverSiteWorkId = 8;        // 封面作品:集内某件成员的站点作品标识
 }
 
 message TaskCreateChildResponse {

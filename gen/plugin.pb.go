@@ -1048,8 +1048,14 @@ type TaskWorkSetDTO struct {
 	SiteWorkSetId string                 `protobuf:"bytes,1,opt,name=siteWorkSetId,proto3" json:"siteWorkSetId,omitempty"`
 	WorkSetName   string                 `protobuf:"bytes,2,opt,name=workSetName,proto3" json:"workSetName,omitempty"`
 	SiteKey       string                 `protobuf:"bytes,3,opt,name=siteKey,proto3" json:"siteKey,omitempty"` // 站点唯一身份键(identity 注册表分配);周边数据跨站寻址用,声明站点≠作品站点时为跨站引用(只读挂联,行不存在报错);空=作品所属站点(本站 upsert,行为不变)
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	// 契约 23 新增,全部 optional:不填=不写该列;填空串=清空(时间填 0=清空)
+	SiteAuthorId           *string `protobuf:"bytes,4,opt,name=siteAuthorId,proto3,oneof" json:"siteAuthorId,omitempty"`                     // 站点作者标识
+	SiteWorkSetDescription *string `protobuf:"bytes,5,opt,name=siteWorkSetDescription,proto3,oneof" json:"siteWorkSetDescription,omitempty"` // 站点简介
+	SiteUploadTime         *int64  `protobuf:"varint,6,opt,name=siteUploadTime,proto3,oneof" json:"siteUploadTime,omitempty"`                // 站点侧上传时间(毫秒时间戳)
+	SiteUpdateTime         *int64  `protobuf:"varint,7,opt,name=siteUpdateTime,proto3,oneof" json:"siteUpdateTime,omitempty"`                // 站点侧更新时间(毫秒时间戳)
+	CoverSiteWorkId        *string `protobuf:"bytes,8,opt,name=coverSiteWorkId,proto3,oneof" json:"coverSiteWorkId,omitempty"`               // 封面作品:集内某件成员的站点作品标识
+	unknownFields          protoimpl.UnknownFields
+	sizeCache              protoimpl.SizeCache
 }
 
 func (x *TaskWorkSetDTO) Reset() {
@@ -1099,6 +1105,41 @@ func (x *TaskWorkSetDTO) GetWorkSetName() string {
 func (x *TaskWorkSetDTO) GetSiteKey() string {
 	if x != nil {
 		return x.SiteKey
+	}
+	return ""
+}
+
+func (x *TaskWorkSetDTO) GetSiteAuthorId() string {
+	if x != nil && x.SiteAuthorId != nil {
+		return *x.SiteAuthorId
+	}
+	return ""
+}
+
+func (x *TaskWorkSetDTO) GetSiteWorkSetDescription() string {
+	if x != nil && x.SiteWorkSetDescription != nil {
+		return *x.SiteWorkSetDescription
+	}
+	return ""
+}
+
+func (x *TaskWorkSetDTO) GetSiteUploadTime() int64 {
+	if x != nil && x.SiteUploadTime != nil {
+		return *x.SiteUploadTime
+	}
+	return 0
+}
+
+func (x *TaskWorkSetDTO) GetSiteUpdateTime() int64 {
+	if x != nil && x.SiteUpdateTime != nil {
+		return *x.SiteUpdateTime
+	}
+	return 0
+}
+
+func (x *TaskWorkSetDTO) GetCoverSiteWorkId() string {
+	if x != nil && x.CoverSiteWorkId != nil {
+		return *x.CoverSiteWorkId
 	}
 	return ""
 }
@@ -7650,11 +7691,21 @@ const file_plugin_proto_rawDesc = "" +
 	"\atagName\x18\x02 \x01(\tR\atagName\x12 \n" +
 	"\vdescription\x18\x03 \x01(\tR\vdescription\x12\x1c\n" +
 	"\tnamespace\x18\x04 \x01(\tR\tnamespace\x12\x18\n" +
-	"\asiteKey\x18\x05 \x01(\tR\asiteKey\"r\n" +
+	"\asiteKey\x18\x05 \x01(\tR\asiteKey\"\xc7\x03\n" +
 	"\x0eTaskWorkSetDTO\x12$\n" +
 	"\rsiteWorkSetId\x18\x01 \x01(\tR\rsiteWorkSetId\x12 \n" +
 	"\vworkSetName\x18\x02 \x01(\tR\vworkSetName\x12\x18\n" +
-	"\asiteKey\x18\x03 \x01(\tR\asiteKey\"\x87\x02\n" +
+	"\asiteKey\x18\x03 \x01(\tR\asiteKey\x12'\n" +
+	"\fsiteAuthorId\x18\x04 \x01(\tH\x00R\fsiteAuthorId\x88\x01\x01\x12;\n" +
+	"\x16siteWorkSetDescription\x18\x05 \x01(\tH\x01R\x16siteWorkSetDescription\x88\x01\x01\x12+\n" +
+	"\x0esiteUploadTime\x18\x06 \x01(\x03H\x02R\x0esiteUploadTime\x88\x01\x01\x12+\n" +
+	"\x0esiteUpdateTime\x18\a \x01(\x03H\x03R\x0esiteUpdateTime\x88\x01\x01\x12-\n" +
+	"\x0fcoverSiteWorkId\x18\b \x01(\tH\x04R\x0fcoverSiteWorkId\x88\x01\x01B\x0f\n" +
+	"\r_siteAuthorIdB\x19\n" +
+	"\x17_siteWorkSetDescriptionB\x11\n" +
+	"\x0f_siteUploadTimeB\x11\n" +
+	"\x0f_siteUpdateTimeB\x12\n" +
+	"\x10_coverSiteWorkId\"\x87\x02\n" +
 	"\x17TaskCreateChildResponse\x12\x1a\n" +
 	"\btaskName\x18\x01 \x01(\tR\btaskName\x12\x1e\n" +
 	"\n" +
@@ -8507,6 +8558,7 @@ func file_plugin_proto_init() {
 	file_plugin_proto_msgTypes[5].OneofWrappers = []any{}
 	file_plugin_proto_msgTypes[6].OneofWrappers = []any{}
 	file_plugin_proto_msgTypes[7].OneofWrappers = []any{}
+	file_plugin_proto_msgTypes[10].OneofWrappers = []any{}
 	file_plugin_proto_msgTypes[25].OneofWrappers = []any{
 		(*CreateChunk_Mode)(nil),
 		(*CreateChunk_Task)(nil),
