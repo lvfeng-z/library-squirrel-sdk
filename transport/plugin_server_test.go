@@ -19,11 +19,20 @@ import (
 	"google.golang.org/grpc/status"
 )
 
-// fakeCreateStream 收集 Create 流发出的全部块。Create 只调用 Send，
-// 嵌入的 grpc.ServerStream 仅供满足接口，不会被触达。
+// fakeCreateStream 收集 Create 流发出的全部块。Create 只调用 Send 与 Context，
+// 嵌入的 grpc.ServerStream 仅供满足接口，不会被触达（ctx 缺省 Background）。
 type fakeCreateStream struct {
 	grpc.ServerStream
+	ctx    context.Context
 	chunks []*gen.CreateChunk
+}
+
+// Context 返回替身持有的调用上下文（Create 处理器自契约 24 起取用）；未设时 Background
+func (f *fakeCreateStream) Context() context.Context {
+	if f.ctx == nil {
+		return context.Background()
+	}
+	return f.ctx
 }
 
 func (f *fakeCreateStream) Send(chunk *gen.CreateChunk) error {
@@ -38,7 +47,7 @@ type fakeCreateHandler struct {
 	err    error
 }
 
-func (f *fakeCreateHandler) Create(url string) (*dto.TaskCreateResult, error) {
+func (f *fakeCreateHandler) Create(ctx context.Context, url string) (*dto.TaskCreateResult, error) {
 	return f.result, f.err
 }
 
@@ -257,12 +266,12 @@ type fakeHeartbeatCreateHandler struct {
 	onCreate  func(reporter dto.HeartbeatReporter)
 }
 
-func (f *fakeHeartbeatCreateHandler) Create(url string) (*dto.TaskCreateResult, error) {
+func (f *fakeHeartbeatCreateHandler) Create(ctx context.Context, url string) (*dto.TaskCreateResult, error) {
 	f.createCnt++
 	return f.result, f.err
 }
 
-func (f *fakeHeartbeatCreateHandler) CreateWithHeartbeat(url string, reporter dto.HeartbeatReporter) (*dto.TaskCreateResult, error) {
+func (f *fakeHeartbeatCreateHandler) CreateWithHeartbeat(ctx context.Context, url string, reporter dto.HeartbeatReporter) (*dto.TaskCreateResult, error) {
 	if f.onCreate != nil {
 		f.onCreate(reporter)
 	}

@@ -37,7 +37,11 @@ func (s *lifecycleServer) Activate(ctx context.Context, req *gen.ActivateRequest
 	//（经 HostContractVersion 读取），未 Activate 时保持 0（心跳 no-op）
 	hostContractVersion.Store(req.HostContractVersion)
 	if req.HostServiceId != 0 {
-		conn, err := s.broker.Dial(req.HostServiceId)
+		// 插件回拨主程序的唯一拨号点：改用 go-plugin 的带选项版本挂上
+		// liveness.HostDialOptions（一问一答式调用的默认时限拦截器，按方法名查
+		// 归类表套时限，插件作者无感知）。此前用无选项的 Dial——插件侧全部宿主
+		// 调用无时限，主程序处理器挂死时插件跟着挂死
+		conn, err := s.broker.DialWithOptions(req.HostServiceId, liveness.HostDialOptions()...)
 		if err != nil {
 			return nil, status.Errorf(codes.Internal, "dial host service: %v", err)
 		}
@@ -96,15 +100,18 @@ type workFetchServer struct {
 // handler 实现 dto.HeartbeatCreateFetcher 时走 CreateWithHeartbeat：handler 执行期
 // 心跳块可上线（handler 内长等待点显式上报），handler 返回后上报器关闭，
 // 结果块发送独占流；未实现时走 Create，行为零变化。
+// 调用上下文（stream.Context）透传给 handler（契约 24）：宿主取消/超时本次调用时
+// 取消信号随之到达插件，插件在长流程等待点监听 ctx 并尽快收尾。
 func (s *workFetchServer) Create(req *gen.CreateRequest, stream grpc.ServerStreamingServer[gen.CreateChunk]) error {
+	ctx := stream.Context()
 	var result *dto.TaskCreateResult
 	var err error
 	if hf, ok := s.handler.(dto.HeartbeatCreateFetcher); ok {
 		reporter := newCreateHeartbeatReporter(stream.Send, liveness.HeartbeatInterval)
-		result, err = hf.CreateWithHeartbeat(req.Url, reporter)
+		result, err = hf.CreateWithHeartbeat(ctx, req.Url, reporter)
 		reporter.Close()
 	} else {
-		result, err = s.handler.Create(req.Url)
+		result, err = s.handler.Create(ctx, req.Url)
 	}
 	if err != nil {
 		return stream.Send(&gen.CreateChunk{
@@ -254,9 +261,10 @@ func createIntentKindToProto(kind dto.CreateIntentKind) gen.CreateIntentKind {
 	}
 }
 
+// CreateWorkInfo 调用上下文透传给 handler（契约 24）：宿主取消/超时本次调用时随之取消
 func (s *workFetchServer) CreateWorkInfo(ctx context.Context, req *gen.CreateWorkInfoRequest) (*gen.WorkResponse, error) {
 	task := req.Task
-	workResp, err := s.handler.CreateWorkInfo(task)
+	workResp, err := s.handler.CreateWorkInfo(ctx, task)
 	if err != nil {
 		return nil, status.Errorf(codes.Internal, "createWorkInfo failed: %v", err)
 	}
@@ -292,26 +300,29 @@ func (s *workFetchServer) Start(stream gen.WorkFetchService_StartServer) error {
 	}, specs, workResp)
 }
 
+// Retry 调用上下文透传给 handler（契约 24）：宿主取消/超时本次调用时随之取消
 func (s *workFetchServer) Retry(ctx context.Context, req *gen.RetryRequest) (*gen.WorkResponse, error) {
 	task := req.Task
-	workResp, err := s.handler.Retry(task)
+	workResp, err := s.handler.Retry(ctx, task)
 	if err != nil {
 		return nil, status.Errorf(codes.Internal, "retry failed: %v", err)
 	}
 	return workResp, nil
 }
 
+// Pause 调用上下文透传给 handler（契约 24）：宿主取消/超时本次调用时随之取消
 func (s *workFetchServer) Pause(ctx context.Context, req *gen.TaskResParamMessage) (*gen.Empty, error) {
 	param := req.Param
-	if err := s.handler.Pause(param); err != nil {
+	if err := s.handler.Pause(ctx, param); err != nil {
 		return nil, status.Errorf(codes.Internal, "pause failed: %v", err)
 	}
 	return &gen.Empty{}, nil
 }
 
+// Stop 调用上下文透传给 handler（契约 24）：宿主取消/超时本次调用时随之取消
 func (s *workFetchServer) Stop(ctx context.Context, req *gen.TaskResParamMessage) (*gen.Empty, error) {
 	param := req.Param
-	if err := s.handler.Stop(param); err != nil {
+	if err := s.handler.Stop(ctx, param); err != nil {
 		return nil, status.Errorf(codes.Internal, "stop failed: %v", err)
 	}
 	return &gen.Empty{}, nil

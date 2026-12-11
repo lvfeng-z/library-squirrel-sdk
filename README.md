@@ -34,9 +34,16 @@ keys, err := ctx.ListMyPreferences()
 
 插件在流式 RPC（`Create`/`Start`/`Resume`）的 handler 执行期可周期上报**心跳块**保活当前流，越过宿主 60 秒空闲超时窗（`liveness.ReaderIdleTimeout`）——适用 handler 内的长等待（等用户输入、串行外部请求、重试退避循环）。语义＝「本等待点有界且仍在推进」：**每个上报心跳的等待点须保有自身超时**（弹窗 dismiss 上限、二维码有效期、HTTP 超时），在永不收口的等待里上报会让宿主失效 hang 检测。
 
-- **接入**：`Create` 实现可选接口 `dto.HeartbeatCreateFetcher`（`CreateWithHeartbeat(url, reporter)`）；`Start`/`Resume` 经 `dto.HeartbeatFromContext(ctx)` 取用（未注入返回 `dto.NoopHeartbeat`，免判空）。上报器随每次 RPC 调用到达、按流程独立。
+- **接入**：`Create` 实现可选接口 `dto.HeartbeatCreateFetcher`（`CreateWithHeartbeat(ctx, url, reporter)`，ctx 首参为契约 v24 的调用上下文）；`Start`/`Resume` 经 `dto.HeartbeatFromContext(ctx)` 取用（未注入返回 `dto.NoopHeartbeat`，免判空）。上报器随每次 RPC 调用到达、按流程独立。
 - **调用**：`reporter.Heartbeat()` 并发安全、限频 20 秒（`liveness.HeartbeatInterval`），可任意 tick 频率调用；生命周期由 SDK 管理（handler 返回即关闭），等待终结时须停止自挂的 ticker。旧宿主（契约 <14，含未协商）为 no-op，可按 `transport.HostContractVersion()` 自适应。
 - **不支持**：`Start`/`Resume` 返回后的 pull 数据传输期无心跳——传输停滞超窗被杀是正确的 hang 检测。完整约定见主仓 `doc/plugin-dev-guide.md` 6.1「流等待期心跳」。
+
+## 取消信号送进插件处理器（契约 v24）
+
+`dto.WorkFetcher` 的五个方法（`Create`/`CreateWorkInfo`/`Retry`/`Pause`/`Stop`）与 Create 的可选心跳接口 `HeartbeatCreateFetcher.CreateWithHeartbeat` 均以 `context.Context` 为首参——SDK 服务端把调用上下文透传给插件处理器：宿主放弃等待（超时或主动取消）时，取消信号随本次调用到达插件，插件应在长流程等待点监听 ctx 并尽快收尾返回（此前这五个处理器拿不到调用上下文，主程序超时放弃后插件手里的活照旧跑完）。`Start`/`Resume` 原本就带 ctx，语义不变。线上协议（proto 消息与流形态）不变。
+
+- **源码级破坏、契约 23 升 24**：SDK 接口签名更换，旧编译插件须随新签名重编。主程序最低支持同步上移到 24——声明 23 及以下的插件包在新主程序加载期被拒载并提示升级，捆绑包随之重建；与第 9、10、12 代同派（源码级破坏即升版并同步上移最低支持），并承第 19、20 代先例（立硬边界、不留混装载）。
+- 插件内部等待点如何接入（本地导入文件核对循环等长流程）见各插件仓实现与主仓 `doc/plugin-dev-guide.md` 的「调用超时与取消」章节。
 
 ## 设置驱动的派生面热生效（resolver 契约）
 

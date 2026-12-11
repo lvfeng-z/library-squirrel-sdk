@@ -1,6 +1,8 @@
 // Package liveness 汇聚插件 RPC 活动检测的策略:keepalive 连接级无响应检测、
-// unary 调用超时、reader 流空闲超时。阈值与 gRPC options 集中在此定义,
+// reader 流空闲超时、一元调用时限。阈值与 gRPC options 集中在此定义,
 // 主程序(client)与插件(server)两端引用同一组常量,保证双端 keepalive 参数一致。
+// 一元调用的类别时限表与插件→主程序拨号拦截器见 timeout_policy.go(原
+// UnaryRPCTimeout 已并入其第三类 BusinessWaitTimeout)。
 package liveness
 
 import (
@@ -17,10 +19,6 @@ const (
 	KeepalivePingTimeout = 5 * time.Second
 	// enforcementMinTime server 端 EnforcementPolicy.MinTime;grpc 中 server 仅接受发送间隔 ≥ MinTime 的 client ping,故取 KeepalivePingInterval 之半
 	enforcementMinTime = 5 * time.Second
-
-	// UnaryRPCTimeout CreateWorkInfo/Pause/Stop/Retry 等 unary 调用的超时;正常应秒级返回,
-	// 达此阈值说明插件 handler 卡死——keepalive 探测不到此类故障(gRPC 连接层仍照常回 ping)
-	UnaryRPCTimeout = 30 * time.Second
 
 	// ReaderIdleTimeout Start/Resume 流式读取时两次收到数据之间允许的最大空闲,
 	// 超过判应用级无响应(连接活但插件在等上游 HTTP);由 reader 侧实施

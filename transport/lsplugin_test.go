@@ -7,6 +7,7 @@ import (
 
 	"github.com/lvfeng-z/library-squirrel-sdk/dto"
 	"github.com/lvfeng-z/library-squirrel-sdk/gen"
+	"github.com/lvfeng-z/library-squirrel-sdk/liveness"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/credentials/insecure"
@@ -23,7 +24,12 @@ func serveGRPC(t *testing.T, register func(*grpc.Server)) *grpc.ClientConn {
 	s := grpc.NewServer()
 	register(s)
 	go s.Serve(lis)
-	conn, err := grpc.NewClient(lis.Addr().String(), grpc.WithTransportCredentials(insecure.NewCredentials()))
+	// 拨号挂上插件→主程序的默认时限拦截器（与 plugin_server.go 激活处理器里
+	// broker.DialWithOptions 的生产接线同构）：既有用例的处理器都秒回，时限不咬合
+	conn, err := grpc.NewClient(lis.Addr().String(), append(
+		liveness.HostDialOptions(),
+		grpc.WithTransportCredentials(insecure.NewCredentials()),
+	)...)
 	if err != nil {
 		s.Stop()
 		t.Fatalf("连接测试 server 失败: %v", err)
@@ -41,7 +47,7 @@ type pauseRecordingHandler struct {
 	paused int
 }
 
-func (f *pauseRecordingHandler) Pause(param *dto.TaskResParam) error {
+func (f *pauseRecordingHandler) Pause(ctx context.Context, param *dto.TaskResParam) error {
 	f.paused++
 	return nil
 }

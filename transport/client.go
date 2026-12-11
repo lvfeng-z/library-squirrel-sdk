@@ -3,7 +3,6 @@ package transport
 import (
 	"context"
 	"io"
-	"time"
 
 	"github.com/lvfeng-z/library-squirrel-sdk/dto"
 	"github.com/lvfeng-z/library-squirrel-sdk/gen"
@@ -105,15 +104,12 @@ func (c *PluginContextClient) ListMyPreferences() ([]string, error) {
 	return resp.Keys, nil
 }
 
-// resolveProxyTimeout 单次代理解析 RPC 的等待上限：决议是每个出网请求前的同步
-// 步骤，宿主繁忙或卡顿时慢挂起会拖住插件全部出网请求，超时即返回错误由调用方
-// 走降级链
-const resolveProxyTimeout = time.Second
-
+// ResolveProxy 代理解析。时限（1 秒）由插件→主程序拨号的一元拦截器经归类表自动
+// 套上（liveness.PreresolutionTimeout，插件回拨主程序的拨号点见 plugin_server.go
+// 激活处理器）；原客户端自写的 1 秒常量与显式时限移除，数值不变。失败/超时由
+// proxy 包的降级链接住，出网请求不因解析失败或超时而失败
 func (c *PluginContextClient) ResolveProxy(explicitURL, requestURL string) (string, string, error) {
-	ctx, cancel := context.WithTimeout(context.Background(), resolveProxyTimeout)
-	defer cancel()
-	resp, err := c.hostClient.ResolveProxy(ctx, &gen.ResolveProxyRequest{
+	resp, err := c.hostClient.ResolveProxy(context.Background(), &gen.ResolveProxyRequest{
 		ExplicitUrl: explicitURL,
 		RequestUrl:  requestURL,
 	}, callOpts...)
