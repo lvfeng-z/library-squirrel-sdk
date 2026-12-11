@@ -38,6 +38,26 @@ keys, err := ctx.ListMyPreferences()
 - **调用**：`reporter.Heartbeat()` 并发安全、限频 20 秒（`liveness.HeartbeatInterval`），可任意 tick 频率调用；生命周期由 SDK 管理（handler 返回即关闭），等待终结时须停止自挂的 ticker。旧宿主（契约 <14，含未协商）为 no-op，可按 `transport.HostContractVersion()` 自适应。
 - **不支持**：`Start`/`Resume` 返回后的 pull 数据传输期无心跳——传输停滞超窗被杀是正确的 hang 检测。完整约定见主仓 `doc/plugin-dev-guide.md` 6.1「流等待期心跳」。
 
+## 调用超时集中定义（liveness 归类表）
+
+主程序与插件两个方向全部 53 个 RPC 调用按「它在等什么」归入八类，时限只在 `liveness/timeout_policy.go` 集中定义（两张按 gRPC 方法全名的归类表；全部时长经包级变量持有，测试可整体缩短注入）：
+
+| 类别 | 时限 | 归入的调用 |
+| --- | --- | --- |
+| 一、快速查询与配置 | 10 秒 | 插件→主程序 34 个（设置读写 5、偏好 3、库查询 23、取插件根目录 1、推消息与退订 2） |
+| 二、前置决议 | 1 秒 | 代理解析（失败即降级） |
+| 三、有业务等待 | 30 秒 | 主程序→插件 9 个（激活、生成作品信息、重试、暂停、停止、查原站顺序、查父集关系、站点浏览器打开与关闭） |
+| 四、尽力而为 | 5 秒 | 主程序→插件 2 个（关停、设置变更通知） |
+| 五、长数据流 | 空闲窗 60 秒、心跳间隔 20 秒（不设总时限） | 任务创建流、开始、续传、作者拉取流 |
+| 六、日志上报 | 1 秒，失败后 5 秒冷却 | 日志上报（每条日志一次调用） |
+| 七、长连接订阅 | 不设 | 订阅前端事件（由退订或取消结束） |
+| 建任务 | 不设 | `CreateTask`——同步覆盖本地导入工作台的整条创建流（记载实测 310 秒到 38 分钟），判活由主程序侧任务创建流的空闲窗承担 |
+
+- **插件→主程序自动套时限**：`liveness.HostDialOptions()` 返回带一问一答式调用拦截器的 dial options（生产接线点＝`transport/plugin_server.go` 激活处理器里对宿主服务的拨号），插件作者无感知——`PluginContext` 方法签名不变。拦截器规则三条：只管 SDK 自己定义的服务（方法全名以 `/plugins.` 开头，go-plugin 内部服务不受影响）；表里「不设」的不动、**表外方法同样不动**——新增调用不归类则守卫用例（`liveness/timeout_policy_test.go`）失败；调用方上下文已带更早的截止时间则尊重调用方（只收紧、不放宽）。
+- **主程序→插件逐处套时限**：不挂拦截器（主仓代理的用例靠假客户端），主仓代理与关停、设置变更通知的常量收拢引用 `BusinessWaitTimeout` / `BestEffortTimeout`，主程序侧守卫用例对照本表断言逐调用点带截止时间。
+- **日志冷却**：日志上报失败后 5 秒（`LogCooldown`）内不再发请求、直接丢弃，期满后下一次调用恢复正常发送——主程序卡死时循环里打日志的插件不会被拖到每秒一条；代价是冷却期内主程序恢复了的日志也丢。
+- 原 `UnaryRPCTimeout`（30 秒）已并入类别三并改名 `BusinessWaitTimeout`，数值不变；`ReaderIdleTimeout`、`HeartbeatInterval` 两个常量不动。
+
 ## 取消信号送进插件处理器（契约 v24）
 
 `dto.WorkFetcher` 的五个方法（`Create`/`CreateWorkInfo`/`Retry`/`Pause`/`Stop`）与 Create 的可选心跳接口 `HeartbeatCreateFetcher.CreateWithHeartbeat` 均以 `context.Context` 为首参——SDK 服务端把调用上下文透传给插件处理器：宿主放弃等待（超时或主动取消）时，取消信号随本次调用到达插件，插件应在长流程等待点监听 ctx 并尽快收尾返回（此前这五个处理器拿不到调用上下文，主程序超时放弃后插件手里的活照旧跑完）。`Start`/`Resume` 原本就带 ctx，语义不变。线上协议（proto 消息与流形态）不变。
