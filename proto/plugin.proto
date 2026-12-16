@@ -411,7 +411,31 @@ message BrowserRequest {
 
 // ========== 4. 主程序宿主服务（插件 → 主程序，通过 GRPCBroker）==========
 
+message SubmitFrame {
+  string item_id = 1;
+  oneof body {
+    string extension_id = 2;
+    TaskCreateResponse task = 3;
+    TaskChildrenBatch batch = 4;
+    Heartbeat heartbeat = 5;
+    SubmitEnd end = 6;
+  }
+}
+enum SubmitEnd { INVALID = 0; COMPLETE = 1; CANCELLED = 2; FAILED = 3; }
+message SubmitItemResult {
+  string item_id = 1;
+  string state = 2;
+}
+message SubmitReceipt {
+  string state = 1;
+  int64 retained = 2;
+  int64 failed = 3;
+  int64 rolled_back = 4;
+  string detail = 5;
+  repeated SubmitItemResult items = 6;
+}
 service HostService {
+  rpc SubmitTasks(stream SubmitFrame) returns (SubmitReceipt);
   // 插件自存信息（统一 KV 存储，取代临时 plugin_data 与 secure_storage）
   rpc GetValue(StorageKeyRequest) returns (StorageValueResponse);
   rpc SetValue(StorageEntryRequest) returns (Empty);

@@ -13,7 +13,7 @@ package transport
 //   - ContractVersion 是业务契约版本（插件 manifest 声明编译时锁定的契约版本，
 //     主程序加载时与 currentContractVersion / minSupportedContractVersion 比对，
 //     过新/过旧均拒绝加载）。
-const ContractVersion = 24
+const ContractVersion = 25
 
 // VersionEntry 契约版本史单条目。
 type VersionEntry struct {
@@ -58,4 +58,5 @@ var ContractHistory = []VersionEntry{
 	{22, "subtitle 存储角色与资源类型注册表投影查询：contract 包新增 `StoreTypeSubtitle` 常量（字幕轨角色：video 规约的可选轨、多语言字幕多例——语言维度由文件名承载，规约无语言字段）；LibraryQuery 线级新增 `ListResourceTypes` RPC（资源类型注册表投影，沿 ListSites 投影先例：内置 6 类+插件运行时注册的自定义类型，类型规约〔结构角色与必含/数量界、展示主体优先级链、各角色文件标准〕一并下发，插件一次拉取缓存消费），SDK `PluginContext` 查询方法组配套 `ListResourceTypes`。线级新增、纯加法（旧插件不调用、形态零变化）——主程序 `minSupportedContractVersion` 维持 20（既有插件混装载不受影响）；声明契约 22 的插件包对 current<22 的旧宿主仍在加载期被拒。"},
 	{23, "作品集声明面开放站点侧元数据：`TaskWorkSetDTO` 加五个可选字段——`siteAuthorId`(4)/`siteWorkSetDescription`(5)/`siteUploadTime`(6)/`siteUpdateTime`(7)/`coverSiteWorkId`(8)，语义=站点作者标识/站点简介/站点侧上传时间/站点侧更新时间（毫秒时间戳）/封面作品（集内某件成员的站点作品标识）；全部 optional：不填=不写该列、填空串=清空（时间填 0=清空），作为「作品集站点侧元数据声明面已开放」的能力标识。加字段向前兼容（旧插件不填、线形态零变化），作为该能力标识升版——主程序 `minSupportedContractVersion` 维持 20（既有插件混装载不受影响）；声明契约 23 的插件包对 current<23 的旧宿主仍在加载期被拒。"},
 	{24, "取消信号送进插件处理器：SDK `dto.WorkFetcher` 五方法（`Create`/`CreateWorkInfo`/`Retry`/`Pause`/`Stop`）与 Create 可选心跳接口 `HeartbeatCreateFetcher.CreateWithHeartbeat` 各加 `context.Context` 首参，SDK 服务端将调用上下文透传给插件处理器——宿主放弃等待（超时或主动取消）时取消信号随本次调用到达插件，插件据此中断手头的活（此前五个处理器拿不到调用上下文，主程序超时放弃后插件照旧跑完；`Start`/`Resume` 原本即带 ctx，行为不变）。线上协议不变（proto 消息与流形态零改动）。SDK 接口签名更换属源码级破坏（旧编译插件不复用、须随新签名重编）——与第 9、10、12 代同派（源码级破坏即升版并同步上移最低支持），并承第 19、20 代先例立硬边界、不留 20-23 混装载状态：主程序 `minSupportedContractVersion` 同步升 24（声明 23 及以下的插件包在新主程序加载期被拒载并提示升级，捆绑包随之重建）。"},
+	{25, "新增 HostService.SubmitTasks 客户端流与可选提交接口，所有流式父任务必须提供 PluginTaskId。线级新增，行为不兼容，最低契约升至 25。旧插件须升级，新插件在旧宿主拒载。"},
 }

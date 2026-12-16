@@ -2,6 +2,36 @@ package dto
 
 import "github.com/lvfeng-z/library-squirrel-sdk/gen"
 
+type SubmitReceipt = gen.SubmitReceipt
+type SubmitItemResult = gen.SubmitItemResult
+
+const (
+	SubmitComplete   = "complete"
+	SubmitPartial    = "partial"
+	SubmitNone       = "none"
+	SubmitUnknown    = "unknown"
+	SubmitCancelled  = "cancelled"
+	SubmitFailed     = "failed"
+	SubmitRejected   = "rejected"
+	MaxSubmitItems   = 4096
+	MaxSubmitIDBytes = 128
+)
+
+// SubmitOutcome 在关闭条目通道之后读取。首块序号映射独立任务或整棵树。
+type SubmitOutcome struct {
+	IDs       map[int]string
+	Cancelled bool
+	Failure   string
+}
+
+func (o *SubmitOutcome) Reason() string { return o.Failure }
+func (o *SubmitOutcome) Intent() (CreateIntentKind, string) {
+	if o.Cancelled {
+		return CreateIntentCancelled, ""
+	}
+	return CreateIntentNone, ""
+}
+
 // CreateTaskResult 主程序 CreateTask 的返回结果
 type CreateTaskResult struct {
 	Succeed       bool
@@ -11,7 +41,7 @@ type CreateTaskResult struct {
 
 // CreateIntentKind Create 流意图信号的两态：插件经 Create 流末尾的意图块声明
 // 「本流不产出任务」的成功收尾形态。零值 None 兼作「未声明意图」的判定哨兵
-//（消费侧以 kind != CreateIntentNone 判定意图在场）。
+// （消费侧以 kind != CreateIntentNone 判定意图在场）。
 type CreateIntentKind int32
 
 const (
@@ -32,7 +62,7 @@ type TaskChildrenBatch = gen.TaskChildrenBatch
 
 // CreateStreamItem Create 流式发射条目（契约 21）：task 块（TaskCreateResponse）或
 // 子行批次块（TaskChildrenBatch）两种形态，恰居其一——由构造器保证，消费侧
-//（transport.sendCreateResult）按形态发对应 CreateChunk。大批次分帧的发射载体：
+// （transport.sendCreateResult）按形态发对应 CreateChunk。大批次分帧的发射载体：
 // 父块经 TaskItem 发出（children 置空），子行按批经 ChildrenBatchItem 发出、
 // 末批 last=true 必为该父批次序列的最后一条。
 type CreateStreamItem struct {
@@ -46,7 +76,7 @@ func TaskItem(task *TaskCreateResponse) *CreateStreamItem {
 }
 
 // ChildrenBatchItem 构造子行批次块形态的发射条目：pluginTaskId 指称归属父任务
-//（=TaskCreateResponse.PluginTaskId，不依赖块位置），last=true 声明该父的末批。
+// （=TaskCreateResponse.PluginTaskId，不依赖块位置），last=true 声明该父的末批。
 func ChildrenBatchItem(pluginTaskId string, items []*TaskCreateChildResponse, last bool) *CreateStreamItem {
 	return &CreateStreamItem{childrenBatch: &TaskChildrenBatch{
 		PluginTaskId: pluginTaskId,
@@ -137,7 +167,7 @@ func (r *TaskCreateResult) Reason() string {
 // SetIntent 声明本次创建以意图信号收尾：零任务的成功收尾（转入解析/已取消 + 用户可读文案，
 // 如「已转入解析工作台」「已取消本次导入」），主程序消费为成功零任务 + Msg=文案。
 // 与 SetReason 互斥——reason 是失败收尾的解释、intent 是成功收尾的意图，同设时意图生效
-//（发送侧只发意图块）；意图收尾本流不应携带任务声明，携带时主程序按任务数收口、意图被忽略。
+// （发送侧只发意图块）；意图收尾本流不应携带任务声明，携带时主程序按任务数收口、意图被忽略。
 // 流式模式必须在关闭 stream channel 之前调用：消费侧对意图的读取依赖
 // channel close 建立的 happens-before 顺序。
 func (r *TaskCreateResult) SetIntent(kind CreateIntentKind, message string) {

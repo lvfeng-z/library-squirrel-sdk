@@ -92,7 +92,7 @@ func TestMethodCategoryCensus(t *testing.T) {
 		CategoryPreresolution:    1,
 		CategoryBusinessWait:     9,
 		CategoryBestEffort:       2,
-		CategoryLongStream:       4,
+		CategoryLongStream:       5,
 		CategoryLogReport:        1,
 		CategoryLongSubscription: 1,
 		CategoryCreateTask:       1,

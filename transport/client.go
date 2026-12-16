@@ -2,7 +2,12 @@ package transport
 
 import (
 	"context"
+	"errors"
+	"google.golang.org/grpc/codes"
+	"google.golang.org/grpc/status"
+	"google.golang.org/protobuf/proto"
 	"io"
+	"time"
 
 	"github.com/lvfeng-z/library-squirrel-sdk/dto"
 	"github.com/lvfeng-z/library-squirrel-sdk/gen"
@@ -14,6 +19,94 @@ import (
 // 响应(GetValue/GetAllValues 等,如大库会话快照)不受 grpc-go 客户端 4MB 默认值限制。
 // 与 liveness.MaxRecvMsgSize 同源,宿主与插件双向通道使用同一常量。
 var callOpts = []grpc.CallOption{grpc.MaxCallRecvMsgSize(liveness.MaxRecvMsgSize)}
+
+func (c *PluginContextClient) SubmitTasks(ctx context.Context, extension string, source dto.SubmitSource) (*dto.SubmitReceipt, error) {
+	ctx, cancel := context.WithCancel(ctx)
+	defer cancel()
+	stream, err := c.hostClient.SubmitTasks(ctx, grpc.MaxCallRecvMsgSize(liveness.MaxRecvMsgSize), grpc.MaxCallSendMsgSize(liveness.MaxRecvMsgSize))
+	attempted := false
+	lost := func(err error) (*dto.SubmitReceipt, error) {
+		state := dto.SubmitRejected
+		if attempted {
+			state = dto.SubmitUnknown
+		}
+		if status.Code(err) == codes.Unimplemented {
+			err = errors.New("宿主不支持直接提交，请升级宿主")
+		}
+		return &dto.SubmitReceipt{State: state, Detail: err.Error()}, err
+	}
+	if err != nil {
+		return lost(err)
+	}
+	finish := func() (*dto.SubmitReceipt, error) {
+		r, e := stream.CloseAndRecv()
+		if e != nil {
+			return lost(e)
+		}
+		if r == nil || r.State == "" {
+			return lost(io.ErrUnexpectedEOF)
+		}
+		return r, nil
+	}
+	if err = stream.Send(&gen.SubmitFrame{Body: &gen.SubmitFrame_ExtensionId{ExtensionId: extension}}); err != nil {
+		return finish()
+	}
+	frames := make(chan *gen.SubmitFrame)
+	go func() {
+		emit := func(id string, it *dto.CreateStreamItem) error {
+			f := &gen.SubmitFrame{ItemId: id}
+			switch {
+			case it == nil:
+				return errors.New("空任务")
+			case it.Task() != nil:
+				f.Body = &gen.SubmitFrame_Task{Task: it.Task()}
+			case it.ChildrenBatch() != nil:
+				f.Body = &gen.SubmitFrame_Batch{Batch: it.ChildrenBatch()}
+			default:
+				return errors.New("空任务")
+			}
+			if proto.Size(f) > liveness.MaxRecvMsgSize {
+				return errors.New("提交帧过大")
+			}
+			select {
+			case frames <- proto.Clone(f).(*gen.SubmitFrame):
+				return nil
+			case <-ctx.Done():
+				return ctx.Err()
+			}
+		}
+		end := gen.SubmitEnd_COMPLETE
+		if e := source(ctx, emit); errors.Is(e, context.Canceled) {
+			end = gen.SubmitEnd_CANCELLED
+		} else if e != nil {
+			end = gen.SubmitEnd_FAILED
+		}
+		select {
+		case frames <- &gen.SubmitFrame{Body: &gen.SubmitFrame_End{End: end}}:
+		case <-ctx.Done():
+		}
+	}()
+	tick := time.NewTicker(liveness.HeartbeatInterval)
+	defer tick.Stop()
+	for {
+		var f *gen.SubmitFrame
+		select {
+		case <-ctx.Done():
+			return lost(ctx.Err())
+		case <-stream.Context().Done():
+			return finish()
+		case <-tick.C:
+			f = &gen.SubmitFrame{Body: &gen.SubmitFrame_Heartbeat{Heartbeat: &gen.Heartbeat{}}}
+		case f = <-frames:
+			if f.GetTask() != nil || f.GetBatch() != nil {
+				attempted = true
+			}
+		}
+		if err = stream.Send(f); err != nil || f.GetEnd() != 0 {
+			return finish()
+		}
+	}
+}
 
 // PluginContextClient 插件侧的 PluginContext 实现，通过 gRPC 调用主程序的 HostService 与 LibraryQuery
 type PluginContextClient struct {

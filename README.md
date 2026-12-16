@@ -84,3 +84,70 @@ node settingresolver/harness.mjs resolver.js --manifest plugin.json \
 本项目采用 [MIT](LICENSE) 许可协议。
 
 Copyright (c) 2026 lvfeng
+
+## 主动提交任务
+
+契约 25。将下段存入使用本 SDK 的 Go 模块的独立目录 `submit_test.go`，运行 `go test . -run TestCreateExamples` 可离线核对两种生产函数的帧序列。实际插件从上下文取得 `host, ok := any(pluginContext).(dto.TaskSubmitter)`，检查 ok 后在后台调用以下任一示例，按执行器需要补充站点、URL 和插件数据。
+
+1. 仅执行任务的已启用 workFetch 条目 main 省略 urlPatterns，调用 `r, err := host.SubmitTasks(ctx,"main",single)`。
+2. 同时声明 urlPatterns 的 main 条目保留原 Create 方法供宿主输入链接使用，主动创建时调用 `r, err := host.SubmitTasks(ctx,"main",tree)`。父任务的 PluginTaskId 在流内唯一，首帧携带首批子行，余批共用该标识和同一提交项 ID，最后一批 Last 为真。
+
+SDK 自动保活、发送结束消息。生产者遇 emit 错误立即返回，主动取消请返回 context.Canceled 并保留 RPC 等待清理。每流最多 4096 项，每个项 ID 最长 128 字节。回执 Retained、Failed、RolledBack 按叶子计，部分完成按 Items 定位独立任务或整棵树。先检查 err 与回执，丢失回执或 unknown 时核对任务管理，不自动重放。仅逐项 none 可调用 retry 重提，complete、partial、unknown 均不能原样重提。
+
+```go
+package main
+
+import (
+    "context"
+    "testing"
+    "github.com/lvfeng-z/library-squirrel-sdk/dto"
+)
+
+func single(ctx context.Context, emit func(string,*dto.CreateStreamItem) error) error {
+    return emit("book", dto.TaskItem(&dto.TaskCreateResponse{
+        TaskName:"封面", SiteWorkId:"cover", ResourceType:"image",
+        Url:"https://example.org/cover.jpg",
+    }))
+}
+
+func tree(ctx context.Context, emit func(string,*dto.CreateStreamItem) error) error {
+    child := func(id string) []*dto.TaskCreateChildResponse {
+        return []*dto.TaskCreateChildResponse{{
+            TaskName:id, SiteWorkId:id, ResourceType:"image",
+            Url:"https://example.org/"+id+".jpg",
+        }}
+    }
+    parent := &dto.TaskCreateResponse{
+        PluginTaskId:"album", TaskName:"相册", Children:child("a"),
+    }
+    if err := emit("collection", dto.TaskItem(parent)); err != nil { return err }
+    if err := ctx.Err(); err != nil { return err }
+    return emit("collection", dto.ChildrenBatchItem("album",child("b"),true))
+}
+
+// 仅供用户确认重试时调用。每个示例单独提交一项。
+func retry(ctx context.Context, host dto.TaskSubmitter, r *dto.SubmitReceipt) (*dto.SubmitReceipt,error) {
+    if r == nil || r.State == dto.SubmitUnknown { return r,nil }
+    for _,item := range r.Items {
+        if item.State != dto.SubmitNone { continue }
+        switch item.ItemId {
+        case "book": return host.SubmitTasks(ctx,"main",single)
+        case "collection": return host.SubmitTasks(ctx,"main",tree)
+        }
+    }
+    return r,nil
+}
+
+func TestCreateExamples(t *testing.T) {
+    for id,source := range map[string]dto.SubmitSource{"book":single,"collection":tree} {
+        n:=0
+        err:=source(context.Background(),func(key string,item *dto.CreateStreamItem) error {
+            n++
+            if key!=id || (n==1 && item.Task()==nil) { t.Fatal(key,n) }
+            if n==2 && !item.ChildrenBatch().Last { t.Fatal("缺末批") }
+            return nil
+        })
+        if err!=nil || (id=="book" && n!=1) || (id=="collection" && n!=2) { t.Fatal(err,n) }
+    }
+}
+```

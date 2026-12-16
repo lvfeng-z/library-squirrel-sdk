@@ -71,6 +71,58 @@ func (CreateIntentKind) EnumDescriptor() ([]byte, []int) {
 	return file_plugin_proto_rawDescGZIP(), []int{0}
 }
 
+type SubmitEnd int32
+
+const (
+	SubmitEnd_INVALID   SubmitEnd = 0
+	SubmitEnd_COMPLETE  SubmitEnd = 1
+	SubmitEnd_CANCELLED SubmitEnd = 2
+	SubmitEnd_FAILED    SubmitEnd = 3
+)
+
+// Enum value maps for SubmitEnd.
+var (
+	SubmitEnd_name = map[int32]string{
+		0: "INVALID",
+		1: "COMPLETE",
+		2: "CANCELLED",
+		3: "FAILED",
+	}
+	SubmitEnd_value = map[string]int32{
+		"INVALID":   0,
+		"COMPLETE":  1,
+		"CANCELLED": 2,
+		"FAILED":    3,
+	}
+)
+
+func (x SubmitEnd) Enum() *SubmitEnd {
+	p := new(SubmitEnd)
+	*p = x
+	return p
+}
+
+func (x SubmitEnd) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (SubmitEnd) Descriptor() protoreflect.EnumDescriptor {
+	return file_plugin_proto_enumTypes[1].Descriptor()
+}
+
+func (SubmitEnd) Type() protoreflect.EnumType {
+	return &file_plugin_proto_enumTypes[1]
+}
+
+func (x SubmitEnd) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use SubmitEnd.Descriptor instead.
+func (SubmitEnd) EnumDescriptor() ([]byte, []int) {
+	return file_plugin_proto_rawDescGZIP(), []int{1}
+}
+
 type Empty struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	unknownFields protoimpl.UnknownFields
@@ -3335,6 +3387,280 @@ func (x *BrowserRequest) GetExtensionId() string {
 	return ""
 }
 
+type SubmitFrame struct {
+	state  protoimpl.MessageState `protogen:"open.v1"`
+	ItemId string                 `protobuf:"bytes,1,opt,name=item_id,json=itemId,proto3" json:"item_id,omitempty"`
+	// Types that are valid to be assigned to Body:
+	//
+	//	*SubmitFrame_ExtensionId
+	//	*SubmitFrame_Task
+	//	*SubmitFrame_Batch
+	//	*SubmitFrame_Heartbeat
+	//	*SubmitFrame_End
+	Body          isSubmitFrame_Body `protobuf_oneof:"body"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SubmitFrame) Reset() {
+	*x = SubmitFrame{}
+	mi := &file_plugin_proto_msgTypes[43]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SubmitFrame) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SubmitFrame) ProtoMessage() {}
+
+func (x *SubmitFrame) ProtoReflect() protoreflect.Message {
+	mi := &file_plugin_proto_msgTypes[43]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SubmitFrame.ProtoReflect.Descriptor instead.
+func (*SubmitFrame) Descriptor() ([]byte, []int) {
+	return file_plugin_proto_rawDescGZIP(), []int{43}
+}
+
+func (x *SubmitFrame) GetItemId() string {
+	if x != nil {
+		return x.ItemId
+	}
+	return ""
+}
+
+func (x *SubmitFrame) GetBody() isSubmitFrame_Body {
+	if x != nil {
+		return x.Body
+	}
+	return nil
+}
+
+func (x *SubmitFrame) GetExtensionId() string {
+	if x != nil {
+		if x, ok := x.Body.(*SubmitFrame_ExtensionId); ok {
+			return x.ExtensionId
+		}
+	}
+	return ""
+}
+
+func (x *SubmitFrame) GetTask() *TaskCreateResponse {
+	if x != nil {
+		if x, ok := x.Body.(*SubmitFrame_Task); ok {
+			return x.Task
+		}
+	}
+	return nil
+}
+
+func (x *SubmitFrame) GetBatch() *TaskChildrenBatch {
+	if x != nil {
+		if x, ok := x.Body.(*SubmitFrame_Batch); ok {
+			return x.Batch
+		}
+	}
+	return nil
+}
+
+func (x *SubmitFrame) GetHeartbeat() *Heartbeat {
+	if x != nil {
+		if x, ok := x.Body.(*SubmitFrame_Heartbeat); ok {
+			return x.Heartbeat
+		}
+	}
+	return nil
+}
+
+func (x *SubmitFrame) GetEnd() SubmitEnd {
+	if x != nil {
+		if x, ok := x.Body.(*SubmitFrame_End); ok {
+			return x.End
+		}
+	}
+	return SubmitEnd_INVALID
+}
+
+type isSubmitFrame_Body interface {
+	isSubmitFrame_Body()
+}
+
+type SubmitFrame_ExtensionId struct {
+	ExtensionId string `protobuf:"bytes,2,opt,name=extension_id,json=extensionId,proto3,oneof"`
+}
+
+type SubmitFrame_Task struct {
+	Task *TaskCreateResponse `protobuf:"bytes,3,opt,name=task,proto3,oneof"`
+}
+
+type SubmitFrame_Batch struct {
+	Batch *TaskChildrenBatch `protobuf:"bytes,4,opt,name=batch,proto3,oneof"`
+}
+
+type SubmitFrame_Heartbeat struct {
+	Heartbeat *Heartbeat `protobuf:"bytes,5,opt,name=heartbeat,proto3,oneof"`
+}
+
+type SubmitFrame_End struct {
+	End SubmitEnd `protobuf:"varint,6,opt,name=end,proto3,enum=plugins.SubmitEnd,oneof"`
+}
+
+func (*SubmitFrame_ExtensionId) isSubmitFrame_Body() {}
+
+func (*SubmitFrame_Task) isSubmitFrame_Body() {}
+
+func (*SubmitFrame_Batch) isSubmitFrame_Body() {}
+
+func (*SubmitFrame_Heartbeat) isSubmitFrame_Body() {}
+
+func (*SubmitFrame_End) isSubmitFrame_Body() {}
+
+type SubmitItemResult struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	ItemId        string                 `protobuf:"bytes,1,opt,name=item_id,json=itemId,proto3" json:"item_id,omitempty"`
+	State         string                 `protobuf:"bytes,2,opt,name=state,proto3" json:"state,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SubmitItemResult) Reset() {
+	*x = SubmitItemResult{}
+	mi := &file_plugin_proto_msgTypes[44]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SubmitItemResult) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SubmitItemResult) ProtoMessage() {}
+
+func (x *SubmitItemResult) ProtoReflect() protoreflect.Message {
+	mi := &file_plugin_proto_msgTypes[44]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SubmitItemResult.ProtoReflect.Descriptor instead.
+func (*SubmitItemResult) Descriptor() ([]byte, []int) {
+	return file_plugin_proto_rawDescGZIP(), []int{44}
+}
+
+func (x *SubmitItemResult) GetItemId() string {
+	if x != nil {
+		return x.ItemId
+	}
+	return ""
+}
+
+func (x *SubmitItemResult) GetState() string {
+	if x != nil {
+		return x.State
+	}
+	return ""
+}
+
+type SubmitReceipt struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	State         string                 `protobuf:"bytes,1,opt,name=state,proto3" json:"state,omitempty"`
+	Retained      int64                  `protobuf:"varint,2,opt,name=retained,proto3" json:"retained,omitempty"`
+	Failed        int64                  `protobuf:"varint,3,opt,name=failed,proto3" json:"failed,omitempty"`
+	RolledBack    int64                  `protobuf:"varint,4,opt,name=rolled_back,json=rolledBack,proto3" json:"rolled_back,omitempty"`
+	Detail        string                 `protobuf:"bytes,5,opt,name=detail,proto3" json:"detail,omitempty"`
+	Items         []*SubmitItemResult    `protobuf:"bytes,6,rep,name=items,proto3" json:"items,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SubmitReceipt) Reset() {
+	*x = SubmitReceipt{}
+	mi := &file_plugin_proto_msgTypes[45]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SubmitReceipt) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SubmitReceipt) ProtoMessage() {}
+
+func (x *SubmitReceipt) ProtoReflect() protoreflect.Message {
+	mi := &file_plugin_proto_msgTypes[45]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SubmitReceipt.ProtoReflect.Descriptor instead.
+func (*SubmitReceipt) Descriptor() ([]byte, []int) {
+	return file_plugin_proto_rawDescGZIP(), []int{45}
+}
+
+func (x *SubmitReceipt) GetState() string {
+	if x != nil {
+		return x.State
+	}
+	return ""
+}
+
+func (x *SubmitReceipt) GetRetained() int64 {
+	if x != nil {
+		return x.Retained
+	}
+	return 0
+}
+
+func (x *SubmitReceipt) GetFailed() int64 {
+	if x != nil {
+		return x.Failed
+	}
+	return 0
+}
+
+func (x *SubmitReceipt) GetRolledBack() int64 {
+	if x != nil {
+		return x.RolledBack
+	}
+	return 0
+}
+
+func (x *SubmitReceipt) GetDetail() string {
+	if x != nil {
+		return x.Detail
+	}
+	return ""
+}
+
+func (x *SubmitReceipt) GetItems() []*SubmitItemResult {
+	if x != nil {
+		return x.Items
+	}
+	return nil
+}
+
 type RegisterExtensionRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	ExtensionId   string                 `protobuf:"bytes,1,opt,name=extensionId,proto3" json:"extensionId,omitempty"`
@@ -3346,7 +3672,7 @@ type RegisterExtensionRequest struct {
 
 func (x *RegisterExtensionRequest) Reset() {
 	*x = RegisterExtensionRequest{}
-	mi := &file_plugin_proto_msgTypes[43]
+	mi := &file_plugin_proto_msgTypes[46]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3358,7 +3684,7 @@ func (x *RegisterExtensionRequest) String() string {
 func (*RegisterExtensionRequest) ProtoMessage() {}
 
 func (x *RegisterExtensionRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_plugin_proto_msgTypes[43]
+	mi := &file_plugin_proto_msgTypes[46]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3371,7 +3697,7 @@ func (x *RegisterExtensionRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RegisterExtensionRequest.ProtoReflect.Descriptor instead.
 func (*RegisterExtensionRequest) Descriptor() ([]byte, []int) {
-	return file_plugin_proto_rawDescGZIP(), []int{43}
+	return file_plugin_proto_rawDescGZIP(), []int{46}
 }
 
 func (x *RegisterExtensionRequest) GetExtensionId() string {
@@ -3404,7 +3730,7 @@ type UnregisterRequest struct {
 
 func (x *UnregisterRequest) Reset() {
 	*x = UnregisterRequest{}
-	mi := &file_plugin_proto_msgTypes[44]
+	mi := &file_plugin_proto_msgTypes[47]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3416,7 +3742,7 @@ func (x *UnregisterRequest) String() string {
 func (*UnregisterRequest) ProtoMessage() {}
 
 func (x *UnregisterRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_plugin_proto_msgTypes[44]
+	mi := &file_plugin_proto_msgTypes[47]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3429,7 +3755,7 @@ func (x *UnregisterRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UnregisterRequest.ProtoReflect.Descriptor instead.
 func (*UnregisterRequest) Descriptor() ([]byte, []int) {
-	return file_plugin_proto_rawDescGZIP(), []int{44}
+	return file_plugin_proto_rawDescGZIP(), []int{47}
 }
 
 func (x *UnregisterRequest) GetExtensionId() string {
@@ -3448,7 +3774,7 @@ type StorageKeyRequest struct {
 
 func (x *StorageKeyRequest) Reset() {
 	*x = StorageKeyRequest{}
-	mi := &file_plugin_proto_msgTypes[45]
+	mi := &file_plugin_proto_msgTypes[48]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3460,7 +3786,7 @@ func (x *StorageKeyRequest) String() string {
 func (*StorageKeyRequest) ProtoMessage() {}
 
 func (x *StorageKeyRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_plugin_proto_msgTypes[45]
+	mi := &file_plugin_proto_msgTypes[48]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3473,7 +3799,7 @@ func (x *StorageKeyRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use StorageKeyRequest.ProtoReflect.Descriptor instead.
 func (*StorageKeyRequest) Descriptor() ([]byte, []int) {
-	return file_plugin_proto_rawDescGZIP(), []int{45}
+	return file_plugin_proto_rawDescGZIP(), []int{48}
 }
 
 func (x *StorageKeyRequest) GetKey() string {
@@ -3494,7 +3820,7 @@ type StorageValue struct {
 
 func (x *StorageValue) Reset() {
 	*x = StorageValue{}
-	mi := &file_plugin_proto_msgTypes[46]
+	mi := &file_plugin_proto_msgTypes[49]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3506,7 +3832,7 @@ func (x *StorageValue) String() string {
 func (*StorageValue) ProtoMessage() {}
 
 func (x *StorageValue) ProtoReflect() protoreflect.Message {
-	mi := &file_plugin_proto_msgTypes[46]
+	mi := &file_plugin_proto_msgTypes[49]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3519,7 +3845,7 @@ func (x *StorageValue) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use StorageValue.ProtoReflect.Descriptor instead.
 func (*StorageValue) Descriptor() ([]byte, []int) {
-	return file_plugin_proto_rawDescGZIP(), []int{46}
+	return file_plugin_proto_rawDescGZIP(), []int{49}
 }
 
 func (x *StorageValue) GetValue() string {
@@ -3546,7 +3872,7 @@ type StorageValueResponse struct {
 
 func (x *StorageValueResponse) Reset() {
 	*x = StorageValueResponse{}
-	mi := &file_plugin_proto_msgTypes[47]
+	mi := &file_plugin_proto_msgTypes[50]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3558,7 +3884,7 @@ func (x *StorageValueResponse) String() string {
 func (*StorageValueResponse) ProtoMessage() {}
 
 func (x *StorageValueResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_plugin_proto_msgTypes[47]
+	mi := &file_plugin_proto_msgTypes[50]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3571,7 +3897,7 @@ func (x *StorageValueResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use StorageValueResponse.ProtoReflect.Descriptor instead.
 func (*StorageValueResponse) Descriptor() ([]byte, []int) {
-	return file_plugin_proto_rawDescGZIP(), []int{47}
+	return file_plugin_proto_rawDescGZIP(), []int{50}
 }
 
 func (x *StorageValueResponse) GetValue() string {
@@ -3598,7 +3924,7 @@ type StorageEntryRequest struct {
 
 func (x *StorageEntryRequest) Reset() {
 	*x = StorageEntryRequest{}
-	mi := &file_plugin_proto_msgTypes[48]
+	mi := &file_plugin_proto_msgTypes[51]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3610,7 +3936,7 @@ func (x *StorageEntryRequest) String() string {
 func (*StorageEntryRequest) ProtoMessage() {}
 
 func (x *StorageEntryRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_plugin_proto_msgTypes[48]
+	mi := &file_plugin_proto_msgTypes[51]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3623,7 +3949,7 @@ func (x *StorageEntryRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use StorageEntryRequest.ProtoReflect.Descriptor instead.
 func (*StorageEntryRequest) Descriptor() ([]byte, []int) {
-	return file_plugin_proto_rawDescGZIP(), []int{48}
+	return file_plugin_proto_rawDescGZIP(), []int{51}
 }
 
 func (x *StorageEntryRequest) GetKey() string {
@@ -3649,7 +3975,7 @@ type AllStorageValuesResponse struct {
 
 func (x *AllStorageValuesResponse) Reset() {
 	*x = AllStorageValuesResponse{}
-	mi := &file_plugin_proto_msgTypes[49]
+	mi := &file_plugin_proto_msgTypes[52]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3661,7 +3987,7 @@ func (x *AllStorageValuesResponse) String() string {
 func (*AllStorageValuesResponse) ProtoMessage() {}
 
 func (x *AllStorageValuesResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_plugin_proto_msgTypes[49]
+	mi := &file_plugin_proto_msgTypes[52]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3674,7 +4000,7 @@ func (x *AllStorageValuesResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AllStorageValuesResponse.ProtoReflect.Descriptor instead.
 func (*AllStorageValuesResponse) Descriptor() ([]byte, []int) {
-	return file_plugin_proto_rawDescGZIP(), []int{49}
+	return file_plugin_proto_rawDescGZIP(), []int{52}
 }
 
 func (x *AllStorageValuesResponse) GetValues() map[string]*StorageValue {
@@ -3700,7 +4026,7 @@ type PreferenceValue struct {
 
 func (x *PreferenceValue) Reset() {
 	*x = PreferenceValue{}
-	mi := &file_plugin_proto_msgTypes[50]
+	mi := &file_plugin_proto_msgTypes[53]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3712,7 +4038,7 @@ func (x *PreferenceValue) String() string {
 func (*PreferenceValue) ProtoMessage() {}
 
 func (x *PreferenceValue) ProtoReflect() protoreflect.Message {
-	mi := &file_plugin_proto_msgTypes[50]
+	mi := &file_plugin_proto_msgTypes[53]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3725,7 +4051,7 @@ func (x *PreferenceValue) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PreferenceValue.ProtoReflect.Descriptor instead.
 func (*PreferenceValue) Descriptor() ([]byte, []int) {
-	return file_plugin_proto_rawDescGZIP(), []int{50}
+	return file_plugin_proto_rawDescGZIP(), []int{53}
 }
 
 func (x *PreferenceValue) GetSchemaVersion() int32 {
@@ -3765,7 +4091,7 @@ type PreferenceKeyRequest struct {
 
 func (x *PreferenceKeyRequest) Reset() {
 	*x = PreferenceKeyRequest{}
-	mi := &file_plugin_proto_msgTypes[51]
+	mi := &file_plugin_proto_msgTypes[54]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3777,7 +4103,7 @@ func (x *PreferenceKeyRequest) String() string {
 func (*PreferenceKeyRequest) ProtoMessage() {}
 
 func (x *PreferenceKeyRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_plugin_proto_msgTypes[51]
+	mi := &file_plugin_proto_msgTypes[54]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3790,7 +4116,7 @@ func (x *PreferenceKeyRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PreferenceKeyRequest.ProtoReflect.Descriptor instead.
 func (*PreferenceKeyRequest) Descriptor() ([]byte, []int) {
-	return file_plugin_proto_rawDescGZIP(), []int{51}
+	return file_plugin_proto_rawDescGZIP(), []int{54}
 }
 
 func (x *PreferenceKeyRequest) GetKey() string {
@@ -3810,7 +4136,7 @@ type PreferenceEntryRequest struct {
 
 func (x *PreferenceEntryRequest) Reset() {
 	*x = PreferenceEntryRequest{}
-	mi := &file_plugin_proto_msgTypes[52]
+	mi := &file_plugin_proto_msgTypes[55]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3822,7 +4148,7 @@ func (x *PreferenceEntryRequest) String() string {
 func (*PreferenceEntryRequest) ProtoMessage() {}
 
 func (x *PreferenceEntryRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_plugin_proto_msgTypes[52]
+	mi := &file_plugin_proto_msgTypes[55]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3835,7 +4161,7 @@ func (x *PreferenceEntryRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PreferenceEntryRequest.ProtoReflect.Descriptor instead.
 func (*PreferenceEntryRequest) Descriptor() ([]byte, []int) {
-	return file_plugin_proto_rawDescGZIP(), []int{52}
+	return file_plugin_proto_rawDescGZIP(), []int{55}
 }
 
 func (x *PreferenceEntryRequest) GetKey() string {
@@ -3862,7 +4188,7 @@ type PreferenceGetResponse struct {
 
 func (x *PreferenceGetResponse) Reset() {
 	*x = PreferenceGetResponse{}
-	mi := &file_plugin_proto_msgTypes[53]
+	mi := &file_plugin_proto_msgTypes[56]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3874,7 +4200,7 @@ func (x *PreferenceGetResponse) String() string {
 func (*PreferenceGetResponse) ProtoMessage() {}
 
 func (x *PreferenceGetResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_plugin_proto_msgTypes[53]
+	mi := &file_plugin_proto_msgTypes[56]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3887,7 +4213,7 @@ func (x *PreferenceGetResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PreferenceGetResponse.ProtoReflect.Descriptor instead.
 func (*PreferenceGetResponse) Descriptor() ([]byte, []int) {
-	return file_plugin_proto_rawDescGZIP(), []int{53}
+	return file_plugin_proto_rawDescGZIP(), []int{56}
 }
 
 func (x *PreferenceGetResponse) GetOk() bool {
@@ -3913,7 +4239,7 @@ type PreferenceListResponse struct {
 
 func (x *PreferenceListResponse) Reset() {
 	*x = PreferenceListResponse{}
-	mi := &file_plugin_proto_msgTypes[54]
+	mi := &file_plugin_proto_msgTypes[57]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3925,7 +4251,7 @@ func (x *PreferenceListResponse) String() string {
 func (*PreferenceListResponse) ProtoMessage() {}
 
 func (x *PreferenceListResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_plugin_proto_msgTypes[54]
+	mi := &file_plugin_proto_msgTypes[57]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3938,7 +4264,7 @@ func (x *PreferenceListResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PreferenceListResponse.ProtoReflect.Descriptor instead.
 func (*PreferenceListResponse) Descriptor() ([]byte, []int) {
-	return file_plugin_proto_rawDescGZIP(), []int{54}
+	return file_plugin_proto_rawDescGZIP(), []int{57}
 }
 
 func (x *PreferenceListResponse) GetKeys() []string {
@@ -3958,7 +4284,7 @@ type ResolveProxyRequest struct {
 
 func (x *ResolveProxyRequest) Reset() {
 	*x = ResolveProxyRequest{}
-	mi := &file_plugin_proto_msgTypes[55]
+	mi := &file_plugin_proto_msgTypes[58]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3970,7 +4296,7 @@ func (x *ResolveProxyRequest) String() string {
 func (*ResolveProxyRequest) ProtoMessage() {}
 
 func (x *ResolveProxyRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_plugin_proto_msgTypes[55]
+	mi := &file_plugin_proto_msgTypes[58]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3983,7 +4309,7 @@ func (x *ResolveProxyRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ResolveProxyRequest.ProtoReflect.Descriptor instead.
 func (*ResolveProxyRequest) Descriptor() ([]byte, []int) {
-	return file_plugin_proto_rawDescGZIP(), []int{55}
+	return file_plugin_proto_rawDescGZIP(), []int{58}
 }
 
 func (x *ResolveProxyRequest) GetExplicitUrl() string {
@@ -4010,7 +4336,7 @@ type ResolveProxyResponse struct {
 
 func (x *ResolveProxyResponse) Reset() {
 	*x = ResolveProxyResponse{}
-	mi := &file_plugin_proto_msgTypes[56]
+	mi := &file_plugin_proto_msgTypes[59]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4022,7 +4348,7 @@ func (x *ResolveProxyResponse) String() string {
 func (*ResolveProxyResponse) ProtoMessage() {}
 
 func (x *ResolveProxyResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_plugin_proto_msgTypes[56]
+	mi := &file_plugin_proto_msgTypes[59]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4035,7 +4361,7 @@ func (x *ResolveProxyResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ResolveProxyResponse.ProtoReflect.Descriptor instead.
 func (*ResolveProxyResponse) Descriptor() ([]byte, []int) {
-	return file_plugin_proto_rawDescGZIP(), []int{56}
+	return file_plugin_proto_rawDescGZIP(), []int{59}
 }
 
 func (x *ResolveProxyResponse) GetProxyUrl() string {
@@ -4061,7 +4387,7 @@ type CreateTaskRequest struct {
 
 func (x *CreateTaskRequest) Reset() {
 	*x = CreateTaskRequest{}
-	mi := &file_plugin_proto_msgTypes[57]
+	mi := &file_plugin_proto_msgTypes[60]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4073,7 +4399,7 @@ func (x *CreateTaskRequest) String() string {
 func (*CreateTaskRequest) ProtoMessage() {}
 
 func (x *CreateTaskRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_plugin_proto_msgTypes[57]
+	mi := &file_plugin_proto_msgTypes[60]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4086,7 +4412,7 @@ func (x *CreateTaskRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreateTaskRequest.ProtoReflect.Descriptor instead.
 func (*CreateTaskRequest) Descriptor() ([]byte, []int) {
-	return file_plugin_proto_rawDescGZIP(), []int{57}
+	return file_plugin_proto_rawDescGZIP(), []int{60}
 }
 
 func (x *CreateTaskRequest) GetUrl() string {
@@ -4107,7 +4433,7 @@ type CreateTaskResponse struct {
 
 func (x *CreateTaskResponse) Reset() {
 	*x = CreateTaskResponse{}
-	mi := &file_plugin_proto_msgTypes[58]
+	mi := &file_plugin_proto_msgTypes[61]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4119,7 +4445,7 @@ func (x *CreateTaskResponse) String() string {
 func (*CreateTaskResponse) ProtoMessage() {}
 
 func (x *CreateTaskResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_plugin_proto_msgTypes[58]
+	mi := &file_plugin_proto_msgTypes[61]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4132,7 +4458,7 @@ func (x *CreateTaskResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreateTaskResponse.ProtoReflect.Descriptor instead.
 func (*CreateTaskResponse) Descriptor() ([]byte, []int) {
-	return file_plugin_proto_rawDescGZIP(), []int{58}
+	return file_plugin_proto_rawDescGZIP(), []int{61}
 }
 
 func (x *CreateTaskResponse) GetSucceed() bool {
@@ -4165,7 +4491,7 @@ type GetPluginRootRequest struct {
 
 func (x *GetPluginRootRequest) Reset() {
 	*x = GetPluginRootRequest{}
-	mi := &file_plugin_proto_msgTypes[59]
+	mi := &file_plugin_proto_msgTypes[62]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4177,7 +4503,7 @@ func (x *GetPluginRootRequest) String() string {
 func (*GetPluginRootRequest) ProtoMessage() {}
 
 func (x *GetPluginRootRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_plugin_proto_msgTypes[59]
+	mi := &file_plugin_proto_msgTypes[62]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4190,7 +4516,7 @@ func (x *GetPluginRootRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetPluginRootRequest.ProtoReflect.Descriptor instead.
 func (*GetPluginRootRequest) Descriptor() ([]byte, []int) {
-	return file_plugin_proto_rawDescGZIP(), []int{59}
+	return file_plugin_proto_rawDescGZIP(), []int{62}
 }
 
 func (x *GetPluginRootRequest) GetIsRelative() bool {
@@ -4209,7 +4535,7 @@ type GetPluginRootResponse struct {
 
 func (x *GetPluginRootResponse) Reset() {
 	*x = GetPluginRootResponse{}
-	mi := &file_plugin_proto_msgTypes[60]
+	mi := &file_plugin_proto_msgTypes[63]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4221,7 +4547,7 @@ func (x *GetPluginRootResponse) String() string {
 func (*GetPluginRootResponse) ProtoMessage() {}
 
 func (x *GetPluginRootResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_plugin_proto_msgTypes[60]
+	mi := &file_plugin_proto_msgTypes[63]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4234,7 +4560,7 @@ func (x *GetPluginRootResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetPluginRootResponse.ProtoReflect.Descriptor instead.
 func (*GetPluginRootResponse) Descriptor() ([]byte, []int) {
-	return file_plugin_proto_rawDescGZIP(), []int{60}
+	return file_plugin_proto_rawDescGZIP(), []int{63}
 }
 
 func (x *GetPluginRootResponse) GetPath() string {
@@ -4256,7 +4582,7 @@ type LogRequest struct {
 
 func (x *LogRequest) Reset() {
 	*x = LogRequest{}
-	mi := &file_plugin_proto_msgTypes[61]
+	mi := &file_plugin_proto_msgTypes[64]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4268,7 +4594,7 @@ func (x *LogRequest) String() string {
 func (*LogRequest) ProtoMessage() {}
 
 func (x *LogRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_plugin_proto_msgTypes[61]
+	mi := &file_plugin_proto_msgTypes[64]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4281,7 +4607,7 @@ func (x *LogRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use LogRequest.ProtoReflect.Descriptor instead.
 func (*LogRequest) Descriptor() ([]byte, []int) {
-	return file_plugin_proto_rawDescGZIP(), []int{61}
+	return file_plugin_proto_rawDescGZIP(), []int{64}
 }
 
 func (x *LogRequest) GetLevel() int32 {
@@ -4322,7 +4648,7 @@ type PublishToFrontendRequest struct {
 
 func (x *PublishToFrontendRequest) Reset() {
 	*x = PublishToFrontendRequest{}
-	mi := &file_plugin_proto_msgTypes[62]
+	mi := &file_plugin_proto_msgTypes[65]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4334,7 +4660,7 @@ func (x *PublishToFrontendRequest) String() string {
 func (*PublishToFrontendRequest) ProtoMessage() {}
 
 func (x *PublishToFrontendRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_plugin_proto_msgTypes[62]
+	mi := &file_plugin_proto_msgTypes[65]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4347,7 +4673,7 @@ func (x *PublishToFrontendRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PublishToFrontendRequest.ProtoReflect.Descriptor instead.
 func (*PublishToFrontendRequest) Descriptor() ([]byte, []int) {
-	return file_plugin_proto_rawDescGZIP(), []int{62}
+	return file_plugin_proto_rawDescGZIP(), []int{65}
 }
 
 func (x *PublishToFrontendRequest) GetTopic() string {
@@ -4373,7 +4699,7 @@ type SubscribeFrontendRequest struct {
 
 func (x *SubscribeFrontendRequest) Reset() {
 	*x = SubscribeFrontendRequest{}
-	mi := &file_plugin_proto_msgTypes[63]
+	mi := &file_plugin_proto_msgTypes[66]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4385,7 +4711,7 @@ func (x *SubscribeFrontendRequest) String() string {
 func (*SubscribeFrontendRequest) ProtoMessage() {}
 
 func (x *SubscribeFrontendRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_plugin_proto_msgTypes[63]
+	mi := &file_plugin_proto_msgTypes[66]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4398,7 +4724,7 @@ func (x *SubscribeFrontendRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SubscribeFrontendRequest.ProtoReflect.Descriptor instead.
 func (*SubscribeFrontendRequest) Descriptor() ([]byte, []int) {
-	return file_plugin_proto_rawDescGZIP(), []int{63}
+	return file_plugin_proto_rawDescGZIP(), []int{66}
 }
 
 func (x *SubscribeFrontendRequest) GetTopic() string {
@@ -4418,7 +4744,7 @@ type FrontendMessage struct {
 
 func (x *FrontendMessage) Reset() {
 	*x = FrontendMessage{}
-	mi := &file_plugin_proto_msgTypes[64]
+	mi := &file_plugin_proto_msgTypes[67]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4430,7 +4756,7 @@ func (x *FrontendMessage) String() string {
 func (*FrontendMessage) ProtoMessage() {}
 
 func (x *FrontendMessage) ProtoReflect() protoreflect.Message {
-	mi := &file_plugin_proto_msgTypes[64]
+	mi := &file_plugin_proto_msgTypes[67]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4443,7 +4769,7 @@ func (x *FrontendMessage) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use FrontendMessage.ProtoReflect.Descriptor instead.
 func (*FrontendMessage) Descriptor() ([]byte, []int) {
-	return file_plugin_proto_rawDescGZIP(), []int{64}
+	return file_plugin_proto_rawDescGZIP(), []int{67}
 }
 
 func (x *FrontendMessage) GetTopic() string {
@@ -4469,7 +4795,7 @@ type UnsubscribeFrontendRequest struct {
 
 func (x *UnsubscribeFrontendRequest) Reset() {
 	*x = UnsubscribeFrontendRequest{}
-	mi := &file_plugin_proto_msgTypes[65]
+	mi := &file_plugin_proto_msgTypes[68]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4481,7 +4807,7 @@ func (x *UnsubscribeFrontendRequest) String() string {
 func (*UnsubscribeFrontendRequest) ProtoMessage() {}
 
 func (x *UnsubscribeFrontendRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_plugin_proto_msgTypes[65]
+	mi := &file_plugin_proto_msgTypes[68]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4494,7 +4820,7 @@ func (x *UnsubscribeFrontendRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UnsubscribeFrontendRequest.ProtoReflect.Descriptor instead.
 func (*UnsubscribeFrontendRequest) Descriptor() ([]byte, []int) {
-	return file_plugin_proto_rawDescGZIP(), []int{65}
+	return file_plugin_proto_rawDescGZIP(), []int{68}
 }
 
 func (x *UnsubscribeFrontendRequest) GetTopic() string {
@@ -4515,7 +4841,7 @@ type PageRequest struct {
 
 func (x *PageRequest) Reset() {
 	*x = PageRequest{}
-	mi := &file_plugin_proto_msgTypes[66]
+	mi := &file_plugin_proto_msgTypes[69]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4527,7 +4853,7 @@ func (x *PageRequest) String() string {
 func (*PageRequest) ProtoMessage() {}
 
 func (x *PageRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_plugin_proto_msgTypes[66]
+	mi := &file_plugin_proto_msgTypes[69]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4540,7 +4866,7 @@ func (x *PageRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PageRequest.ProtoReflect.Descriptor instead.
 func (*PageRequest) Descriptor() ([]byte, []int) {
-	return file_plugin_proto_rawDescGZIP(), []int{66}
+	return file_plugin_proto_rawDescGZIP(), []int{69}
 }
 
 func (x *PageRequest) GetPage() int32 {
@@ -4569,7 +4895,7 @@ type PageInfo struct {
 
 func (x *PageInfo) Reset() {
 	*x = PageInfo{}
-	mi := &file_plugin_proto_msgTypes[67]
+	mi := &file_plugin_proto_msgTypes[70]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4581,7 +4907,7 @@ func (x *PageInfo) String() string {
 func (*PageInfo) ProtoMessage() {}
 
 func (x *PageInfo) ProtoReflect() protoreflect.Message {
-	mi := &file_plugin_proto_msgTypes[67]
+	mi := &file_plugin_proto_msgTypes[70]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4594,7 +4920,7 @@ func (x *PageInfo) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PageInfo.ProtoReflect.Descriptor instead.
 func (*PageInfo) Descriptor() ([]byte, []int) {
-	return file_plugin_proto_rawDescGZIP(), []int{67}
+	return file_plugin_proto_rawDescGZIP(), []int{70}
 }
 
 func (x *PageInfo) GetTotal() int64 {
@@ -4627,7 +4953,7 @@ type GetWorkByIdRequest struct {
 
 func (x *GetWorkByIdRequest) Reset() {
 	*x = GetWorkByIdRequest{}
-	mi := &file_plugin_proto_msgTypes[68]
+	mi := &file_plugin_proto_msgTypes[71]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4639,7 +4965,7 @@ func (x *GetWorkByIdRequest) String() string {
 func (*GetWorkByIdRequest) ProtoMessage() {}
 
 func (x *GetWorkByIdRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_plugin_proto_msgTypes[68]
+	mi := &file_plugin_proto_msgTypes[71]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4652,7 +4978,7 @@ func (x *GetWorkByIdRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetWorkByIdRequest.ProtoReflect.Descriptor instead.
 func (*GetWorkByIdRequest) Descriptor() ([]byte, []int) {
-	return file_plugin_proto_rawDescGZIP(), []int{68}
+	return file_plugin_proto_rawDescGZIP(), []int{71}
 }
 
 func (x *GetWorkByIdRequest) GetWorkId() int64 {
@@ -4672,7 +4998,7 @@ type GetWorkBySiteKeyRequest struct {
 
 func (x *GetWorkBySiteKeyRequest) Reset() {
 	*x = GetWorkBySiteKeyRequest{}
-	mi := &file_plugin_proto_msgTypes[69]
+	mi := &file_plugin_proto_msgTypes[72]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4684,7 +5010,7 @@ func (x *GetWorkBySiteKeyRequest) String() string {
 func (*GetWorkBySiteKeyRequest) ProtoMessage() {}
 
 func (x *GetWorkBySiteKeyRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_plugin_proto_msgTypes[69]
+	mi := &file_plugin_proto_msgTypes[72]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4697,7 +5023,7 @@ func (x *GetWorkBySiteKeyRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetWorkBySiteKeyRequest.ProtoReflect.Descriptor instead.
 func (*GetWorkBySiteKeyRequest) Descriptor() ([]byte, []int) {
-	return file_plugin_proto_rawDescGZIP(), []int{69}
+	return file_plugin_proto_rawDescGZIP(), []int{72}
 }
 
 func (x *GetWorkBySiteKeyRequest) GetSiteKey() string {
@@ -4725,7 +5051,7 @@ type WorkWithSite struct {
 
 func (x *WorkWithSite) Reset() {
 	*x = WorkWithSite{}
-	mi := &file_plugin_proto_msgTypes[70]
+	mi := &file_plugin_proto_msgTypes[73]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4737,7 +5063,7 @@ func (x *WorkWithSite) String() string {
 func (*WorkWithSite) ProtoMessage() {}
 
 func (x *WorkWithSite) ProtoReflect() protoreflect.Message {
-	mi := &file_plugin_proto_msgTypes[70]
+	mi := &file_plugin_proto_msgTypes[73]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4750,7 +5076,7 @@ func (x *WorkWithSite) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use WorkWithSite.ProtoReflect.Descriptor instead.
 func (*WorkWithSite) Descriptor() ([]byte, []int) {
-	return file_plugin_proto_rawDescGZIP(), []int{70}
+	return file_plugin_proto_rawDescGZIP(), []int{73}
 }
 
 func (x *WorkWithSite) GetWork() *Work {
@@ -4782,7 +5108,7 @@ type QueryWorksRequest struct {
 
 func (x *QueryWorksRequest) Reset() {
 	*x = QueryWorksRequest{}
-	mi := &file_plugin_proto_msgTypes[71]
+	mi := &file_plugin_proto_msgTypes[74]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4794,7 +5120,7 @@ func (x *QueryWorksRequest) String() string {
 func (*QueryWorksRequest) ProtoMessage() {}
 
 func (x *QueryWorksRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_plugin_proto_msgTypes[71]
+	mi := &file_plugin_proto_msgTypes[74]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4807,7 +5133,7 @@ func (x *QueryWorksRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use QueryWorksRequest.ProtoReflect.Descriptor instead.
 func (*QueryWorksRequest) Descriptor() ([]byte, []int) {
-	return file_plugin_proto_rawDescGZIP(), []int{71}
+	return file_plugin_proto_rawDescGZIP(), []int{74}
 }
 
 func (x *QueryWorksRequest) GetSiteKey() string {
@@ -4869,7 +5195,7 @@ type QueryWorksResponse struct {
 
 func (x *QueryWorksResponse) Reset() {
 	*x = QueryWorksResponse{}
-	mi := &file_plugin_proto_msgTypes[72]
+	mi := &file_plugin_proto_msgTypes[75]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4881,7 +5207,7 @@ func (x *QueryWorksResponse) String() string {
 func (*QueryWorksResponse) ProtoMessage() {}
 
 func (x *QueryWorksResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_plugin_proto_msgTypes[72]
+	mi := &file_plugin_proto_msgTypes[75]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4894,7 +5220,7 @@ func (x *QueryWorksResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use QueryWorksResponse.ProtoReflect.Descriptor instead.
 func (*QueryWorksResponse) Descriptor() ([]byte, []int) {
-	return file_plugin_proto_rawDescGZIP(), []int{72}
+	return file_plugin_proto_rawDescGZIP(), []int{75}
 }
 
 func (x *QueryWorksResponse) GetItems() []*WorkWithSite {
@@ -4920,7 +5246,7 @@ type ListResourcesByWorkIdRequest struct {
 
 func (x *ListResourcesByWorkIdRequest) Reset() {
 	*x = ListResourcesByWorkIdRequest{}
-	mi := &file_plugin_proto_msgTypes[73]
+	mi := &file_plugin_proto_msgTypes[76]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4932,7 +5258,7 @@ func (x *ListResourcesByWorkIdRequest) String() string {
 func (*ListResourcesByWorkIdRequest) ProtoMessage() {}
 
 func (x *ListResourcesByWorkIdRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_plugin_proto_msgTypes[73]
+	mi := &file_plugin_proto_msgTypes[76]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4945,7 +5271,7 @@ func (x *ListResourcesByWorkIdRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListResourcesByWorkIdRequest.ProtoReflect.Descriptor instead.
 func (*ListResourcesByWorkIdRequest) Descriptor() ([]byte, []int) {
-	return file_plugin_proto_rawDescGZIP(), []int{73}
+	return file_plugin_proto_rawDescGZIP(), []int{76}
 }
 
 func (x *ListResourcesByWorkIdRequest) GetWorkId() int64 {
@@ -4964,7 +5290,7 @@ type ListResourcesByWorkIdResponse struct {
 
 func (x *ListResourcesByWorkIdResponse) Reset() {
 	*x = ListResourcesByWorkIdResponse{}
-	mi := &file_plugin_proto_msgTypes[74]
+	mi := &file_plugin_proto_msgTypes[77]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4976,7 +5302,7 @@ func (x *ListResourcesByWorkIdResponse) String() string {
 func (*ListResourcesByWorkIdResponse) ProtoMessage() {}
 
 func (x *ListResourcesByWorkIdResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_plugin_proto_msgTypes[74]
+	mi := &file_plugin_proto_msgTypes[77]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4989,7 +5315,7 @@ func (x *ListResourcesByWorkIdResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListResourcesByWorkIdResponse.ProtoReflect.Descriptor instead.
 func (*ListResourcesByWorkIdResponse) Descriptor() ([]byte, []int) {
-	return file_plugin_proto_rawDescGZIP(), []int{74}
+	return file_plugin_proto_rawDescGZIP(), []int{77}
 }
 
 func (x *ListResourcesByWorkIdResponse) GetItems() []*ResourceInfo {
@@ -5016,7 +5342,7 @@ type ResourceInfo struct {
 
 func (x *ResourceInfo) Reset() {
 	*x = ResourceInfo{}
-	mi := &file_plugin_proto_msgTypes[75]
+	mi := &file_plugin_proto_msgTypes[78]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5028,7 +5354,7 @@ func (x *ResourceInfo) String() string {
 func (*ResourceInfo) ProtoMessage() {}
 
 func (x *ResourceInfo) ProtoReflect() protoreflect.Message {
-	mi := &file_plugin_proto_msgTypes[75]
+	mi := &file_plugin_proto_msgTypes[78]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5041,7 +5367,7 @@ func (x *ResourceInfo) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ResourceInfo.ProtoReflect.Descriptor instead.
 func (*ResourceInfo) Descriptor() ([]byte, []int) {
-	return file_plugin_proto_rawDescGZIP(), []int{75}
+	return file_plugin_proto_rawDescGZIP(), []int{78}
 }
 
 func (x *ResourceInfo) GetId() int64 {
@@ -5117,7 +5443,7 @@ type StoreInfo struct {
 
 func (x *StoreInfo) Reset() {
 	*x = StoreInfo{}
-	mi := &file_plugin_proto_msgTypes[76]
+	mi := &file_plugin_proto_msgTypes[79]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5129,7 +5455,7 @@ func (x *StoreInfo) String() string {
 func (*StoreInfo) ProtoMessage() {}
 
 func (x *StoreInfo) ProtoReflect() protoreflect.Message {
-	mi := &file_plugin_proto_msgTypes[76]
+	mi := &file_plugin_proto_msgTypes[79]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5142,7 +5468,7 @@ func (x *StoreInfo) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use StoreInfo.ProtoReflect.Descriptor instead.
 func (*StoreInfo) Descriptor() ([]byte, []int) {
-	return file_plugin_proto_rawDescGZIP(), []int{76}
+	return file_plugin_proto_rawDescGZIP(), []int{79}
 }
 
 func (x *StoreInfo) GetRole() string {
@@ -5210,7 +5536,7 @@ type GetLocalAuthorByIdRequest struct {
 
 func (x *GetLocalAuthorByIdRequest) Reset() {
 	*x = GetLocalAuthorByIdRequest{}
-	mi := &file_plugin_proto_msgTypes[77]
+	mi := &file_plugin_proto_msgTypes[80]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5222,7 +5548,7 @@ func (x *GetLocalAuthorByIdRequest) String() string {
 func (*GetLocalAuthorByIdRequest) ProtoMessage() {}
 
 func (x *GetLocalAuthorByIdRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_plugin_proto_msgTypes[77]
+	mi := &file_plugin_proto_msgTypes[80]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5235,7 +5561,7 @@ func (x *GetLocalAuthorByIdRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetLocalAuthorByIdRequest.ProtoReflect.Descriptor instead.
 func (*GetLocalAuthorByIdRequest) Descriptor() ([]byte, []int) {
-	return file_plugin_proto_rawDescGZIP(), []int{77}
+	return file_plugin_proto_rawDescGZIP(), []int{80}
 }
 
 func (x *GetLocalAuthorByIdRequest) GetLocalAuthorId() int64 {
@@ -5255,7 +5581,7 @@ type QueryLocalAuthorsRequest struct {
 
 func (x *QueryLocalAuthorsRequest) Reset() {
 	*x = QueryLocalAuthorsRequest{}
-	mi := &file_plugin_proto_msgTypes[78]
+	mi := &file_plugin_proto_msgTypes[81]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5267,7 +5593,7 @@ func (x *QueryLocalAuthorsRequest) String() string {
 func (*QueryLocalAuthorsRequest) ProtoMessage() {}
 
 func (x *QueryLocalAuthorsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_plugin_proto_msgTypes[78]
+	mi := &file_plugin_proto_msgTypes[81]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5280,7 +5606,7 @@ func (x *QueryLocalAuthorsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use QueryLocalAuthorsRequest.ProtoReflect.Descriptor instead.
 func (*QueryLocalAuthorsRequest) Descriptor() ([]byte, []int) {
-	return file_plugin_proto_rawDescGZIP(), []int{78}
+	return file_plugin_proto_rawDescGZIP(), []int{81}
 }
 
 func (x *QueryLocalAuthorsRequest) GetNameKeyword() string {
@@ -5307,7 +5633,7 @@ type QueryLocalAuthorsResponse struct {
 
 func (x *QueryLocalAuthorsResponse) Reset() {
 	*x = QueryLocalAuthorsResponse{}
-	mi := &file_plugin_proto_msgTypes[79]
+	mi := &file_plugin_proto_msgTypes[82]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5319,7 +5645,7 @@ func (x *QueryLocalAuthorsResponse) String() string {
 func (*QueryLocalAuthorsResponse) ProtoMessage() {}
 
 func (x *QueryLocalAuthorsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_plugin_proto_msgTypes[79]
+	mi := &file_plugin_proto_msgTypes[82]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5332,7 +5658,7 @@ func (x *QueryLocalAuthorsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use QueryLocalAuthorsResponse.ProtoReflect.Descriptor instead.
 func (*QueryLocalAuthorsResponse) Descriptor() ([]byte, []int) {
-	return file_plugin_proto_rawDescGZIP(), []int{79}
+	return file_plugin_proto_rawDescGZIP(), []int{82}
 }
 
 func (x *QueryLocalAuthorsResponse) GetItems() []*LocalAuthorDTO {
@@ -5359,7 +5685,7 @@ type GetSiteAuthorBySiteKeyRequest struct {
 
 func (x *GetSiteAuthorBySiteKeyRequest) Reset() {
 	*x = GetSiteAuthorBySiteKeyRequest{}
-	mi := &file_plugin_proto_msgTypes[80]
+	mi := &file_plugin_proto_msgTypes[83]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5371,7 +5697,7 @@ func (x *GetSiteAuthorBySiteKeyRequest) String() string {
 func (*GetSiteAuthorBySiteKeyRequest) ProtoMessage() {}
 
 func (x *GetSiteAuthorBySiteKeyRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_plugin_proto_msgTypes[80]
+	mi := &file_plugin_proto_msgTypes[83]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5384,7 +5710,7 @@ func (x *GetSiteAuthorBySiteKeyRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetSiteAuthorBySiteKeyRequest.ProtoReflect.Descriptor instead.
 func (*GetSiteAuthorBySiteKeyRequest) Descriptor() ([]byte, []int) {
-	return file_plugin_proto_rawDescGZIP(), []int{80}
+	return file_plugin_proto_rawDescGZIP(), []int{83}
 }
 
 func (x *GetSiteAuthorBySiteKeyRequest) GetSiteKey() string {
@@ -5418,7 +5744,7 @@ type SiteAuthorInfo struct {
 
 func (x *SiteAuthorInfo) Reset() {
 	*x = SiteAuthorInfo{}
-	mi := &file_plugin_proto_msgTypes[81]
+	mi := &file_plugin_proto_msgTypes[84]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5430,7 +5756,7 @@ func (x *SiteAuthorInfo) String() string {
 func (*SiteAuthorInfo) ProtoMessage() {}
 
 func (x *SiteAuthorInfo) ProtoReflect() protoreflect.Message {
-	mi := &file_plugin_proto_msgTypes[81]
+	mi := &file_plugin_proto_msgTypes[84]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5443,7 +5769,7 @@ func (x *SiteAuthorInfo) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SiteAuthorInfo.ProtoReflect.Descriptor instead.
 func (*SiteAuthorInfo) Descriptor() ([]byte, []int) {
-	return file_plugin_proto_rawDescGZIP(), []int{81}
+	return file_plugin_proto_rawDescGZIP(), []int{84}
 }
 
 func (x *SiteAuthorInfo) GetId() int64 {
@@ -5513,7 +5839,7 @@ type QuerySiteAuthorsRequest struct {
 
 func (x *QuerySiteAuthorsRequest) Reset() {
 	*x = QuerySiteAuthorsRequest{}
-	mi := &file_plugin_proto_msgTypes[82]
+	mi := &file_plugin_proto_msgTypes[85]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5525,7 +5851,7 @@ func (x *QuerySiteAuthorsRequest) String() string {
 func (*QuerySiteAuthorsRequest) ProtoMessage() {}
 
 func (x *QuerySiteAuthorsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_plugin_proto_msgTypes[82]
+	mi := &file_plugin_proto_msgTypes[85]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5538,7 +5864,7 @@ func (x *QuerySiteAuthorsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use QuerySiteAuthorsRequest.ProtoReflect.Descriptor instead.
 func (*QuerySiteAuthorsRequest) Descriptor() ([]byte, []int) {
-	return file_plugin_proto_rawDescGZIP(), []int{82}
+	return file_plugin_proto_rawDescGZIP(), []int{85}
 }
 
 func (x *QuerySiteAuthorsRequest) GetSiteKey() string {
@@ -5572,7 +5898,7 @@ type QuerySiteAuthorsResponse struct {
 
 func (x *QuerySiteAuthorsResponse) Reset() {
 	*x = QuerySiteAuthorsResponse{}
-	mi := &file_plugin_proto_msgTypes[83]
+	mi := &file_plugin_proto_msgTypes[86]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5584,7 +5910,7 @@ func (x *QuerySiteAuthorsResponse) String() string {
 func (*QuerySiteAuthorsResponse) ProtoMessage() {}
 
 func (x *QuerySiteAuthorsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_plugin_proto_msgTypes[83]
+	mi := &file_plugin_proto_msgTypes[86]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5597,7 +5923,7 @@ func (x *QuerySiteAuthorsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use QuerySiteAuthorsResponse.ProtoReflect.Descriptor instead.
 func (*QuerySiteAuthorsResponse) Descriptor() ([]byte, []int) {
-	return file_plugin_proto_rawDescGZIP(), []int{83}
+	return file_plugin_proto_rawDescGZIP(), []int{86}
 }
 
 func (x *QuerySiteAuthorsResponse) GetItems() []*SiteAuthorInfo {
@@ -5623,7 +5949,7 @@ type ListAuthorsByWorkIdRequest struct {
 
 func (x *ListAuthorsByWorkIdRequest) Reset() {
 	*x = ListAuthorsByWorkIdRequest{}
-	mi := &file_plugin_proto_msgTypes[84]
+	mi := &file_plugin_proto_msgTypes[87]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5635,7 +5961,7 @@ func (x *ListAuthorsByWorkIdRequest) String() string {
 func (*ListAuthorsByWorkIdRequest) ProtoMessage() {}
 
 func (x *ListAuthorsByWorkIdRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_plugin_proto_msgTypes[84]
+	mi := &file_plugin_proto_msgTypes[87]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5648,7 +5974,7 @@ func (x *ListAuthorsByWorkIdRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListAuthorsByWorkIdRequest.ProtoReflect.Descriptor instead.
 func (*ListAuthorsByWorkIdRequest) Descriptor() ([]byte, []int) {
-	return file_plugin_proto_rawDescGZIP(), []int{84}
+	return file_plugin_proto_rawDescGZIP(), []int{87}
 }
 
 func (x *ListAuthorsByWorkIdRequest) GetWorkId() int64 {
@@ -5669,7 +5995,7 @@ type WorkLocalAuthorEntry struct {
 
 func (x *WorkLocalAuthorEntry) Reset() {
 	*x = WorkLocalAuthorEntry{}
-	mi := &file_plugin_proto_msgTypes[85]
+	mi := &file_plugin_proto_msgTypes[88]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5681,7 +6007,7 @@ func (x *WorkLocalAuthorEntry) String() string {
 func (*WorkLocalAuthorEntry) ProtoMessage() {}
 
 func (x *WorkLocalAuthorEntry) ProtoReflect() protoreflect.Message {
-	mi := &file_plugin_proto_msgTypes[85]
+	mi := &file_plugin_proto_msgTypes[88]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5694,7 +6020,7 @@ func (x *WorkLocalAuthorEntry) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use WorkLocalAuthorEntry.ProtoReflect.Descriptor instead.
 func (*WorkLocalAuthorEntry) Descriptor() ([]byte, []int) {
-	return file_plugin_proto_rawDescGZIP(), []int{85}
+	return file_plugin_proto_rawDescGZIP(), []int{88}
 }
 
 func (x *WorkLocalAuthorEntry) GetAuthor() *LocalAuthorDTO {
@@ -5722,7 +6048,7 @@ type WorkSiteAuthorEntry struct {
 
 func (x *WorkSiteAuthorEntry) Reset() {
 	*x = WorkSiteAuthorEntry{}
-	mi := &file_plugin_proto_msgTypes[86]
+	mi := &file_plugin_proto_msgTypes[89]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5734,7 +6060,7 @@ func (x *WorkSiteAuthorEntry) String() string {
 func (*WorkSiteAuthorEntry) ProtoMessage() {}
 
 func (x *WorkSiteAuthorEntry) ProtoReflect() protoreflect.Message {
-	mi := &file_plugin_proto_msgTypes[86]
+	mi := &file_plugin_proto_msgTypes[89]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5747,7 +6073,7 @@ func (x *WorkSiteAuthorEntry) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use WorkSiteAuthorEntry.ProtoReflect.Descriptor instead.
 func (*WorkSiteAuthorEntry) Descriptor() ([]byte, []int) {
-	return file_plugin_proto_rawDescGZIP(), []int{86}
+	return file_plugin_proto_rawDescGZIP(), []int{89}
 }
 
 func (x *WorkSiteAuthorEntry) GetAuthor() *SiteAuthorInfo {
@@ -5774,7 +6100,7 @@ type ListAuthorsByWorkIdResponse struct {
 
 func (x *ListAuthorsByWorkIdResponse) Reset() {
 	*x = ListAuthorsByWorkIdResponse{}
-	mi := &file_plugin_proto_msgTypes[87]
+	mi := &file_plugin_proto_msgTypes[90]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5786,7 +6112,7 @@ func (x *ListAuthorsByWorkIdResponse) String() string {
 func (*ListAuthorsByWorkIdResponse) ProtoMessage() {}
 
 func (x *ListAuthorsByWorkIdResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_plugin_proto_msgTypes[87]
+	mi := &file_plugin_proto_msgTypes[90]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5799,7 +6125,7 @@ func (x *ListAuthorsByWorkIdResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListAuthorsByWorkIdResponse.ProtoReflect.Descriptor instead.
 func (*ListAuthorsByWorkIdResponse) Descriptor() ([]byte, []int) {
-	return file_plugin_proto_rawDescGZIP(), []int{87}
+	return file_plugin_proto_rawDescGZIP(), []int{90}
 }
 
 func (x *ListAuthorsByWorkIdResponse) GetLocalAuthors() []*WorkLocalAuthorEntry {
@@ -5825,7 +6151,7 @@ type GetLocalTagByIdRequest struct {
 
 func (x *GetLocalTagByIdRequest) Reset() {
 	*x = GetLocalTagByIdRequest{}
-	mi := &file_plugin_proto_msgTypes[88]
+	mi := &file_plugin_proto_msgTypes[91]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5837,7 +6163,7 @@ func (x *GetLocalTagByIdRequest) String() string {
 func (*GetLocalTagByIdRequest) ProtoMessage() {}
 
 func (x *GetLocalTagByIdRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_plugin_proto_msgTypes[88]
+	mi := &file_plugin_proto_msgTypes[91]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5850,7 +6176,7 @@ func (x *GetLocalTagByIdRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetLocalTagByIdRequest.ProtoReflect.Descriptor instead.
 func (*GetLocalTagByIdRequest) Descriptor() ([]byte, []int) {
-	return file_plugin_proto_rawDescGZIP(), []int{88}
+	return file_plugin_proto_rawDescGZIP(), []int{91}
 }
 
 func (x *GetLocalTagByIdRequest) GetLocalTagId() int64 {
@@ -5870,7 +6196,7 @@ type QueryLocalTagsRequest struct {
 
 func (x *QueryLocalTagsRequest) Reset() {
 	*x = QueryLocalTagsRequest{}
-	mi := &file_plugin_proto_msgTypes[89]
+	mi := &file_plugin_proto_msgTypes[92]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5882,7 +6208,7 @@ func (x *QueryLocalTagsRequest) String() string {
 func (*QueryLocalTagsRequest) ProtoMessage() {}
 
 func (x *QueryLocalTagsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_plugin_proto_msgTypes[89]
+	mi := &file_plugin_proto_msgTypes[92]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5895,7 +6221,7 @@ func (x *QueryLocalTagsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use QueryLocalTagsRequest.ProtoReflect.Descriptor instead.
 func (*QueryLocalTagsRequest) Descriptor() ([]byte, []int) {
-	return file_plugin_proto_rawDescGZIP(), []int{89}
+	return file_plugin_proto_rawDescGZIP(), []int{92}
 }
 
 func (x *QueryLocalTagsRequest) GetNameKeyword() string {
@@ -5922,7 +6248,7 @@ type QueryLocalTagsResponse struct {
 
 func (x *QueryLocalTagsResponse) Reset() {
 	*x = QueryLocalTagsResponse{}
-	mi := &file_plugin_proto_msgTypes[90]
+	mi := &file_plugin_proto_msgTypes[93]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5934,7 +6260,7 @@ func (x *QueryLocalTagsResponse) String() string {
 func (*QueryLocalTagsResponse) ProtoMessage() {}
 
 func (x *QueryLocalTagsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_plugin_proto_msgTypes[90]
+	mi := &file_plugin_proto_msgTypes[93]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5947,7 +6273,7 @@ func (x *QueryLocalTagsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use QueryLocalTagsResponse.ProtoReflect.Descriptor instead.
 func (*QueryLocalTagsResponse) Descriptor() ([]byte, []int) {
-	return file_plugin_proto_rawDescGZIP(), []int{90}
+	return file_plugin_proto_rawDescGZIP(), []int{93}
 }
 
 func (x *QueryLocalTagsResponse) GetItems() []*LocalTagDTO {
@@ -5974,7 +6300,7 @@ type GetSiteTagBySiteKeyRequest struct {
 
 func (x *GetSiteTagBySiteKeyRequest) Reset() {
 	*x = GetSiteTagBySiteKeyRequest{}
-	mi := &file_plugin_proto_msgTypes[91]
+	mi := &file_plugin_proto_msgTypes[94]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5986,7 +6312,7 @@ func (x *GetSiteTagBySiteKeyRequest) String() string {
 func (*GetSiteTagBySiteKeyRequest) ProtoMessage() {}
 
 func (x *GetSiteTagBySiteKeyRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_plugin_proto_msgTypes[91]
+	mi := &file_plugin_proto_msgTypes[94]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5999,7 +6325,7 @@ func (x *GetSiteTagBySiteKeyRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetSiteTagBySiteKeyRequest.ProtoReflect.Descriptor instead.
 func (*GetSiteTagBySiteKeyRequest) Descriptor() ([]byte, []int) {
-	return file_plugin_proto_rawDescGZIP(), []int{91}
+	return file_plugin_proto_rawDescGZIP(), []int{94}
 }
 
 func (x *GetSiteTagBySiteKeyRequest) GetSiteKey() string {
@@ -6031,7 +6357,7 @@ type SiteTagInfo struct {
 
 func (x *SiteTagInfo) Reset() {
 	*x = SiteTagInfo{}
-	mi := &file_plugin_proto_msgTypes[92]
+	mi := &file_plugin_proto_msgTypes[95]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6043,7 +6369,7 @@ func (x *SiteTagInfo) String() string {
 func (*SiteTagInfo) ProtoMessage() {}
 
 func (x *SiteTagInfo) ProtoReflect() protoreflect.Message {
-	mi := &file_plugin_proto_msgTypes[92]
+	mi := &file_plugin_proto_msgTypes[95]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6056,7 +6382,7 @@ func (x *SiteTagInfo) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SiteTagInfo.ProtoReflect.Descriptor instead.
 func (*SiteTagInfo) Descriptor() ([]byte, []int) {
-	return file_plugin_proto_rawDescGZIP(), []int{92}
+	return file_plugin_proto_rawDescGZIP(), []int{95}
 }
 
 func (x *SiteTagInfo) GetId() int64 {
@@ -6112,7 +6438,7 @@ type QuerySiteTagsRequest struct {
 
 func (x *QuerySiteTagsRequest) Reset() {
 	*x = QuerySiteTagsRequest{}
-	mi := &file_plugin_proto_msgTypes[93]
+	mi := &file_plugin_proto_msgTypes[96]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6124,7 +6450,7 @@ func (x *QuerySiteTagsRequest) String() string {
 func (*QuerySiteTagsRequest) ProtoMessage() {}
 
 func (x *QuerySiteTagsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_plugin_proto_msgTypes[93]
+	mi := &file_plugin_proto_msgTypes[96]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6137,7 +6463,7 @@ func (x *QuerySiteTagsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use QuerySiteTagsRequest.ProtoReflect.Descriptor instead.
 func (*QuerySiteTagsRequest) Descriptor() ([]byte, []int) {
-	return file_plugin_proto_rawDescGZIP(), []int{93}
+	return file_plugin_proto_rawDescGZIP(), []int{96}
 }
 
 func (x *QuerySiteTagsRequest) GetSiteKey() string {
@@ -6171,7 +6497,7 @@ type QuerySiteTagsResponse struct {
 
 func (x *QuerySiteTagsResponse) Reset() {
 	*x = QuerySiteTagsResponse{}
-	mi := &file_plugin_proto_msgTypes[94]
+	mi := &file_plugin_proto_msgTypes[97]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6183,7 +6509,7 @@ func (x *QuerySiteTagsResponse) String() string {
 func (*QuerySiteTagsResponse) ProtoMessage() {}
 
 func (x *QuerySiteTagsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_plugin_proto_msgTypes[94]
+	mi := &file_plugin_proto_msgTypes[97]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6196,7 +6522,7 @@ func (x *QuerySiteTagsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use QuerySiteTagsResponse.ProtoReflect.Descriptor instead.
 func (*QuerySiteTagsResponse) Descriptor() ([]byte, []int) {
-	return file_plugin_proto_rawDescGZIP(), []int{94}
+	return file_plugin_proto_rawDescGZIP(), []int{97}
 }
 
 func (x *QuerySiteTagsResponse) GetItems() []*SiteTagInfo {
@@ -6222,7 +6548,7 @@ type ListTagsByWorkIdRequest struct {
 
 func (x *ListTagsByWorkIdRequest) Reset() {
 	*x = ListTagsByWorkIdRequest{}
-	mi := &file_plugin_proto_msgTypes[95]
+	mi := &file_plugin_proto_msgTypes[98]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6234,7 +6560,7 @@ func (x *ListTagsByWorkIdRequest) String() string {
 func (*ListTagsByWorkIdRequest) ProtoMessage() {}
 
 func (x *ListTagsByWorkIdRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_plugin_proto_msgTypes[95]
+	mi := &file_plugin_proto_msgTypes[98]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6247,7 +6573,7 @@ func (x *ListTagsByWorkIdRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListTagsByWorkIdRequest.ProtoReflect.Descriptor instead.
 func (*ListTagsByWorkIdRequest) Descriptor() ([]byte, []int) {
-	return file_plugin_proto_rawDescGZIP(), []int{95}
+	return file_plugin_proto_rawDescGZIP(), []int{98}
 }
 
 func (x *ListTagsByWorkIdRequest) GetWorkId() int64 {
@@ -6268,7 +6594,7 @@ type WorkLocalTagEntry struct {
 
 func (x *WorkLocalTagEntry) Reset() {
 	*x = WorkLocalTagEntry{}
-	mi := &file_plugin_proto_msgTypes[96]
+	mi := &file_plugin_proto_msgTypes[99]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6280,7 +6606,7 @@ func (x *WorkLocalTagEntry) String() string {
 func (*WorkLocalTagEntry) ProtoMessage() {}
 
 func (x *WorkLocalTagEntry) ProtoReflect() protoreflect.Message {
-	mi := &file_plugin_proto_msgTypes[96]
+	mi := &file_plugin_proto_msgTypes[99]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6293,7 +6619,7 @@ func (x *WorkLocalTagEntry) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use WorkLocalTagEntry.ProtoReflect.Descriptor instead.
 func (*WorkLocalTagEntry) Descriptor() ([]byte, []int) {
-	return file_plugin_proto_rawDescGZIP(), []int{96}
+	return file_plugin_proto_rawDescGZIP(), []int{99}
 }
 
 func (x *WorkLocalTagEntry) GetTag() *LocalTagDTO {
@@ -6321,7 +6647,7 @@ type WorkSiteTagEntry struct {
 
 func (x *WorkSiteTagEntry) Reset() {
 	*x = WorkSiteTagEntry{}
-	mi := &file_plugin_proto_msgTypes[97]
+	mi := &file_plugin_proto_msgTypes[100]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6333,7 +6659,7 @@ func (x *WorkSiteTagEntry) String() string {
 func (*WorkSiteTagEntry) ProtoMessage() {}
 
 func (x *WorkSiteTagEntry) ProtoReflect() protoreflect.Message {
-	mi := &file_plugin_proto_msgTypes[97]
+	mi := &file_plugin_proto_msgTypes[100]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6346,7 +6672,7 @@ func (x *WorkSiteTagEntry) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use WorkSiteTagEntry.ProtoReflect.Descriptor instead.
 func (*WorkSiteTagEntry) Descriptor() ([]byte, []int) {
-	return file_plugin_proto_rawDescGZIP(), []int{97}
+	return file_plugin_proto_rawDescGZIP(), []int{100}
 }
 
 func (x *WorkSiteTagEntry) GetTag() *SiteTagInfo {
@@ -6373,7 +6699,7 @@ type ListTagsByWorkIdResponse struct {
 
 func (x *ListTagsByWorkIdResponse) Reset() {
 	*x = ListTagsByWorkIdResponse{}
-	mi := &file_plugin_proto_msgTypes[98]
+	mi := &file_plugin_proto_msgTypes[101]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6385,7 +6711,7 @@ func (x *ListTagsByWorkIdResponse) String() string {
 func (*ListTagsByWorkIdResponse) ProtoMessage() {}
 
 func (x *ListTagsByWorkIdResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_plugin_proto_msgTypes[98]
+	mi := &file_plugin_proto_msgTypes[101]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6398,7 +6724,7 @@ func (x *ListTagsByWorkIdResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListTagsByWorkIdResponse.ProtoReflect.Descriptor instead.
 func (*ListTagsByWorkIdResponse) Descriptor() ([]byte, []int) {
-	return file_plugin_proto_rawDescGZIP(), []int{98}
+	return file_plugin_proto_rawDescGZIP(), []int{101}
 }
 
 func (x *ListTagsByWorkIdResponse) GetLocalTags() []*WorkLocalTagEntry {
@@ -6424,7 +6750,7 @@ type GetWorkSetByIdRequest struct {
 
 func (x *GetWorkSetByIdRequest) Reset() {
 	*x = GetWorkSetByIdRequest{}
-	mi := &file_plugin_proto_msgTypes[99]
+	mi := &file_plugin_proto_msgTypes[102]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6436,7 +6762,7 @@ func (x *GetWorkSetByIdRequest) String() string {
 func (*GetWorkSetByIdRequest) ProtoMessage() {}
 
 func (x *GetWorkSetByIdRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_plugin_proto_msgTypes[99]
+	mi := &file_plugin_proto_msgTypes[102]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6449,7 +6775,7 @@ func (x *GetWorkSetByIdRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetWorkSetByIdRequest.ProtoReflect.Descriptor instead.
 func (*GetWorkSetByIdRequest) Descriptor() ([]byte, []int) {
-	return file_plugin_proto_rawDescGZIP(), []int{99}
+	return file_plugin_proto_rawDescGZIP(), []int{102}
 }
 
 func (x *GetWorkSetByIdRequest) GetWorkSetId() int64 {
@@ -6469,7 +6795,7 @@ type GetWorkSetBySiteKeyRequest struct {
 
 func (x *GetWorkSetBySiteKeyRequest) Reset() {
 	*x = GetWorkSetBySiteKeyRequest{}
-	mi := &file_plugin_proto_msgTypes[100]
+	mi := &file_plugin_proto_msgTypes[103]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6481,7 +6807,7 @@ func (x *GetWorkSetBySiteKeyRequest) String() string {
 func (*GetWorkSetBySiteKeyRequest) ProtoMessage() {}
 
 func (x *GetWorkSetBySiteKeyRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_plugin_proto_msgTypes[100]
+	mi := &file_plugin_proto_msgTypes[103]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6494,7 +6820,7 @@ func (x *GetWorkSetBySiteKeyRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetWorkSetBySiteKeyRequest.ProtoReflect.Descriptor instead.
 func (*GetWorkSetBySiteKeyRequest) Descriptor() ([]byte, []int) {
-	return file_plugin_proto_rawDescGZIP(), []int{100}
+	return file_plugin_proto_rawDescGZIP(), []int{103}
 }
 
 func (x *GetWorkSetBySiteKeyRequest) GetSiteKey() string {
@@ -6520,7 +6846,7 @@ type ListWorkSetsByWorkIdRequest struct {
 
 func (x *ListWorkSetsByWorkIdRequest) Reset() {
 	*x = ListWorkSetsByWorkIdRequest{}
-	mi := &file_plugin_proto_msgTypes[101]
+	mi := &file_plugin_proto_msgTypes[104]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6532,7 +6858,7 @@ func (x *ListWorkSetsByWorkIdRequest) String() string {
 func (*ListWorkSetsByWorkIdRequest) ProtoMessage() {}
 
 func (x *ListWorkSetsByWorkIdRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_plugin_proto_msgTypes[101]
+	mi := &file_plugin_proto_msgTypes[104]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6545,7 +6871,7 @@ func (x *ListWorkSetsByWorkIdRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListWorkSetsByWorkIdRequest.ProtoReflect.Descriptor instead.
 func (*ListWorkSetsByWorkIdRequest) Descriptor() ([]byte, []int) {
-	return file_plugin_proto_rawDescGZIP(), []int{101}
+	return file_plugin_proto_rawDescGZIP(), []int{104}
 }
 
 func (x *ListWorkSetsByWorkIdRequest) GetWorkId() int64 {
@@ -6564,7 +6890,7 @@ type ListWorkSetsByWorkIdResponse struct {
 
 func (x *ListWorkSetsByWorkIdResponse) Reset() {
 	*x = ListWorkSetsByWorkIdResponse{}
-	mi := &file_plugin_proto_msgTypes[102]
+	mi := &file_plugin_proto_msgTypes[105]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6576,7 +6902,7 @@ func (x *ListWorkSetsByWorkIdResponse) String() string {
 func (*ListWorkSetsByWorkIdResponse) ProtoMessage() {}
 
 func (x *ListWorkSetsByWorkIdResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_plugin_proto_msgTypes[102]
+	mi := &file_plugin_proto_msgTypes[105]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6589,7 +6915,7 @@ func (x *ListWorkSetsByWorkIdResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListWorkSetsByWorkIdResponse.ProtoReflect.Descriptor instead.
 func (*ListWorkSetsByWorkIdResponse) Descriptor() ([]byte, []int) {
-	return file_plugin_proto_rawDescGZIP(), []int{102}
+	return file_plugin_proto_rawDescGZIP(), []int{105}
 }
 
 func (x *ListWorkSetsByWorkIdResponse) GetItems() []*WorkSet {
@@ -6608,7 +6934,7 @@ type ListParentWorkSetsRequest struct {
 
 func (x *ListParentWorkSetsRequest) Reset() {
 	*x = ListParentWorkSetsRequest{}
-	mi := &file_plugin_proto_msgTypes[103]
+	mi := &file_plugin_proto_msgTypes[106]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6620,7 +6946,7 @@ func (x *ListParentWorkSetsRequest) String() string {
 func (*ListParentWorkSetsRequest) ProtoMessage() {}
 
 func (x *ListParentWorkSetsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_plugin_proto_msgTypes[103]
+	mi := &file_plugin_proto_msgTypes[106]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6633,7 +6959,7 @@ func (x *ListParentWorkSetsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListParentWorkSetsRequest.ProtoReflect.Descriptor instead.
 func (*ListParentWorkSetsRequest) Descriptor() ([]byte, []int) {
-	return file_plugin_proto_rawDescGZIP(), []int{103}
+	return file_plugin_proto_rawDescGZIP(), []int{106}
 }
 
 func (x *ListParentWorkSetsRequest) GetWorkSetId() int64 {
@@ -6652,7 +6978,7 @@ type ListParentWorkSetsResponse struct {
 
 func (x *ListParentWorkSetsResponse) Reset() {
 	*x = ListParentWorkSetsResponse{}
-	mi := &file_plugin_proto_msgTypes[104]
+	mi := &file_plugin_proto_msgTypes[107]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6664,7 +6990,7 @@ func (x *ListParentWorkSetsResponse) String() string {
 func (*ListParentWorkSetsResponse) ProtoMessage() {}
 
 func (x *ListParentWorkSetsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_plugin_proto_msgTypes[104]
+	mi := &file_plugin_proto_msgTypes[107]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6677,7 +7003,7 @@ func (x *ListParentWorkSetsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListParentWorkSetsResponse.ProtoReflect.Descriptor instead.
 func (*ListParentWorkSetsResponse) Descriptor() ([]byte, []int) {
-	return file_plugin_proto_rawDescGZIP(), []int{104}
+	return file_plugin_proto_rawDescGZIP(), []int{107}
 }
 
 func (x *ListParentWorkSetsResponse) GetItems() []*WorkSet {
@@ -6696,7 +7022,7 @@ type ListChildWorkSetsRequest struct {
 
 func (x *ListChildWorkSetsRequest) Reset() {
 	*x = ListChildWorkSetsRequest{}
-	mi := &file_plugin_proto_msgTypes[105]
+	mi := &file_plugin_proto_msgTypes[108]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6708,7 +7034,7 @@ func (x *ListChildWorkSetsRequest) String() string {
 func (*ListChildWorkSetsRequest) ProtoMessage() {}
 
 func (x *ListChildWorkSetsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_plugin_proto_msgTypes[105]
+	mi := &file_plugin_proto_msgTypes[108]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6721,7 +7047,7 @@ func (x *ListChildWorkSetsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListChildWorkSetsRequest.ProtoReflect.Descriptor instead.
 func (*ListChildWorkSetsRequest) Descriptor() ([]byte, []int) {
-	return file_plugin_proto_rawDescGZIP(), []int{105}
+	return file_plugin_proto_rawDescGZIP(), []int{108}
 }
 
 func (x *ListChildWorkSetsRequest) GetWorkSetId() int64 {
@@ -6740,7 +7066,7 @@ type ListChildWorkSetsResponse struct {
 
 func (x *ListChildWorkSetsResponse) Reset() {
 	*x = ListChildWorkSetsResponse{}
-	mi := &file_plugin_proto_msgTypes[106]
+	mi := &file_plugin_proto_msgTypes[109]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6752,7 +7078,7 @@ func (x *ListChildWorkSetsResponse) String() string {
 func (*ListChildWorkSetsResponse) ProtoMessage() {}
 
 func (x *ListChildWorkSetsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_plugin_proto_msgTypes[106]
+	mi := &file_plugin_proto_msgTypes[109]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6765,7 +7091,7 @@ func (x *ListChildWorkSetsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListChildWorkSetsResponse.ProtoReflect.Descriptor instead.
 func (*ListChildWorkSetsResponse) Descriptor() ([]byte, []int) {
-	return file_plugin_proto_rawDescGZIP(), []int{106}
+	return file_plugin_proto_rawDescGZIP(), []int{109}
 }
 
 func (x *ListChildWorkSetsResponse) GetItems() []*WorkSet {
@@ -6786,7 +7112,7 @@ type QueryLocalWorkSetsRequest struct {
 
 func (x *QueryLocalWorkSetsRequest) Reset() {
 	*x = QueryLocalWorkSetsRequest{}
-	mi := &file_plugin_proto_msgTypes[107]
+	mi := &file_plugin_proto_msgTypes[110]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6798,7 +7124,7 @@ func (x *QueryLocalWorkSetsRequest) String() string {
 func (*QueryLocalWorkSetsRequest) ProtoMessage() {}
 
 func (x *QueryLocalWorkSetsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_plugin_proto_msgTypes[107]
+	mi := &file_plugin_proto_msgTypes[110]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6811,7 +7137,7 @@ func (x *QueryLocalWorkSetsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use QueryLocalWorkSetsRequest.ProtoReflect.Descriptor instead.
 func (*QueryLocalWorkSetsRequest) Descriptor() ([]byte, []int) {
-	return file_plugin_proto_rawDescGZIP(), []int{107}
+	return file_plugin_proto_rawDescGZIP(), []int{110}
 }
 
 func (x *QueryLocalWorkSetsRequest) GetPage() *PageRequest {
@@ -6833,7 +7159,7 @@ type WorkSetNameEntry struct {
 
 func (x *WorkSetNameEntry) Reset() {
 	*x = WorkSetNameEntry{}
-	mi := &file_plugin_proto_msgTypes[108]
+	mi := &file_plugin_proto_msgTypes[111]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6845,7 +7171,7 @@ func (x *WorkSetNameEntry) String() string {
 func (*WorkSetNameEntry) ProtoMessage() {}
 
 func (x *WorkSetNameEntry) ProtoReflect() protoreflect.Message {
-	mi := &file_plugin_proto_msgTypes[108]
+	mi := &file_plugin_proto_msgTypes[111]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6858,7 +7184,7 @@ func (x *WorkSetNameEntry) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use WorkSetNameEntry.ProtoReflect.Descriptor instead.
 func (*WorkSetNameEntry) Descriptor() ([]byte, []int) {
-	return file_plugin_proto_rawDescGZIP(), []int{108}
+	return file_plugin_proto_rawDescGZIP(), []int{111}
 }
 
 func (x *WorkSetNameEntry) GetId() int64 {
@@ -6885,7 +7211,7 @@ type QueryLocalWorkSetsResponse struct {
 
 func (x *QueryLocalWorkSetsResponse) Reset() {
 	*x = QueryLocalWorkSetsResponse{}
-	mi := &file_plugin_proto_msgTypes[109]
+	mi := &file_plugin_proto_msgTypes[112]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6897,7 +7223,7 @@ func (x *QueryLocalWorkSetsResponse) String() string {
 func (*QueryLocalWorkSetsResponse) ProtoMessage() {}
 
 func (x *QueryLocalWorkSetsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_plugin_proto_msgTypes[109]
+	mi := &file_plugin_proto_msgTypes[112]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6910,7 +7236,7 @@ func (x *QueryLocalWorkSetsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use QueryLocalWorkSetsResponse.ProtoReflect.Descriptor instead.
 func (*QueryLocalWorkSetsResponse) Descriptor() ([]byte, []int) {
-	return file_plugin_proto_rawDescGZIP(), []int{109}
+	return file_plugin_proto_rawDescGZIP(), []int{112}
 }
 
 func (x *QueryLocalWorkSetsResponse) GetItems() []*WorkSetNameEntry {
@@ -6936,7 +7262,7 @@ type ListSitesResponse struct {
 
 func (x *ListSitesResponse) Reset() {
 	*x = ListSitesResponse{}
-	mi := &file_plugin_proto_msgTypes[110]
+	mi := &file_plugin_proto_msgTypes[113]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6948,7 +7274,7 @@ func (x *ListSitesResponse) String() string {
 func (*ListSitesResponse) ProtoMessage() {}
 
 func (x *ListSitesResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_plugin_proto_msgTypes[110]
+	mi := &file_plugin_proto_msgTypes[113]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6961,7 +7287,7 @@ func (x *ListSitesResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListSitesResponse.ProtoReflect.Descriptor instead.
 func (*ListSitesResponse) Descriptor() ([]byte, []int) {
-	return file_plugin_proto_rawDescGZIP(), []int{110}
+	return file_plugin_proto_rawDescGZIP(), []int{113}
 }
 
 func (x *ListSitesResponse) GetItems() []*SiteDTO {
@@ -6982,7 +7308,7 @@ type ListResourceTypesResponse struct {
 
 func (x *ListResourceTypesResponse) Reset() {
 	*x = ListResourceTypesResponse{}
-	mi := &file_plugin_proto_msgTypes[111]
+	mi := &file_plugin_proto_msgTypes[114]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6994,7 +7320,7 @@ func (x *ListResourceTypesResponse) String() string {
 func (*ListResourceTypesResponse) ProtoMessage() {}
 
 func (x *ListResourceTypesResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_plugin_proto_msgTypes[111]
+	mi := &file_plugin_proto_msgTypes[114]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7007,7 +7333,7 @@ func (x *ListResourceTypesResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListResourceTypesResponse.ProtoReflect.Descriptor instead.
 func (*ListResourceTypesResponse) Descriptor() ([]byte, []int) {
-	return file_plugin_proto_rawDescGZIP(), []int{111}
+	return file_plugin_proto_rawDescGZIP(), []int{114}
 }
 
 func (x *ListResourceTypesResponse) GetItems() []*ResourceTypeSpec {
@@ -7032,7 +7358,7 @@ type ResourceTypeSpec struct {
 
 func (x *ResourceTypeSpec) Reset() {
 	*x = ResourceTypeSpec{}
-	mi := &file_plugin_proto_msgTypes[112]
+	mi := &file_plugin_proto_msgTypes[115]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7044,7 +7370,7 @@ func (x *ResourceTypeSpec) String() string {
 func (*ResourceTypeSpec) ProtoMessage() {}
 
 func (x *ResourceTypeSpec) ProtoReflect() protoreflect.Message {
-	mi := &file_plugin_proto_msgTypes[112]
+	mi := &file_plugin_proto_msgTypes[115]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7057,7 +7383,7 @@ func (x *ResourceTypeSpec) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ResourceTypeSpec.ProtoReflect.Descriptor instead.
 func (*ResourceTypeSpec) Descriptor() ([]byte, []int) {
-	return file_plugin_proto_rawDescGZIP(), []int{112}
+	return file_plugin_proto_rawDescGZIP(), []int{115}
 }
 
 func (x *ResourceTypeSpec) GetResourceType() string {
@@ -7100,7 +7426,7 @@ type StoreRoleSpec struct {
 
 func (x *StoreRoleSpec) Reset() {
 	*x = StoreRoleSpec{}
-	mi := &file_plugin_proto_msgTypes[113]
+	mi := &file_plugin_proto_msgTypes[116]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7112,7 +7438,7 @@ func (x *StoreRoleSpec) String() string {
 func (*StoreRoleSpec) ProtoMessage() {}
 
 func (x *StoreRoleSpec) ProtoReflect() protoreflect.Message {
-	mi := &file_plugin_proto_msgTypes[113]
+	mi := &file_plugin_proto_msgTypes[116]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7125,7 +7451,7 @@ func (x *StoreRoleSpec) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use StoreRoleSpec.ProtoReflect.Descriptor instead.
 func (*StoreRoleSpec) Descriptor() ([]byte, []int) {
-	return file_plugin_proto_rawDescGZIP(), []int{113}
+	return file_plugin_proto_rawDescGZIP(), []int{116}
 }
 
 func (x *StoreRoleSpec) GetStoreType() string {
@@ -7163,7 +7489,7 @@ type StoreStandard struct {
 
 func (x *StoreStandard) Reset() {
 	*x = StoreStandard{}
-	mi := &file_plugin_proto_msgTypes[114]
+	mi := &file_plugin_proto_msgTypes[117]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7175,7 +7501,7 @@ func (x *StoreStandard) String() string {
 func (*StoreStandard) ProtoMessage() {}
 
 func (x *StoreStandard) ProtoReflect() protoreflect.Message {
-	mi := &file_plugin_proto_msgTypes[114]
+	mi := &file_plugin_proto_msgTypes[117]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7188,7 +7514,7 @@ func (x *StoreStandard) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use StoreStandard.ProtoReflect.Descriptor instead.
 func (*StoreStandard) Descriptor() ([]byte, []int) {
-	return file_plugin_proto_rawDescGZIP(), []int{114}
+	return file_plugin_proto_rawDescGZIP(), []int{117}
 }
 
 func (x *StoreStandard) GetDescription() string {
@@ -7221,7 +7547,7 @@ type GetWorkDirResponse struct {
 
 func (x *GetWorkDirResponse) Reset() {
 	*x = GetWorkDirResponse{}
-	mi := &file_plugin_proto_msgTypes[115]
+	mi := &file_plugin_proto_msgTypes[118]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7233,7 +7559,7 @@ func (x *GetWorkDirResponse) String() string {
 func (*GetWorkDirResponse) ProtoMessage() {}
 
 func (x *GetWorkDirResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_plugin_proto_msgTypes[115]
+	mi := &file_plugin_proto_msgTypes[118]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7246,7 +7572,7 @@ func (x *GetWorkDirResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetWorkDirResponse.ProtoReflect.Descriptor instead.
 func (*GetWorkDirResponse) Descriptor() ([]byte, []int) {
-	return file_plugin_proto_rawDescGZIP(), []int{115}
+	return file_plugin_proto_rawDescGZIP(), []int{118}
 }
 
 func (x *GetWorkDirResponse) GetPath() string {
@@ -7267,7 +7593,7 @@ type FetchSiteAuthorInfoRequest struct {
 
 func (x *FetchSiteAuthorInfoRequest) Reset() {
 	*x = FetchSiteAuthorInfoRequest{}
-	mi := &file_plugin_proto_msgTypes[116]
+	mi := &file_plugin_proto_msgTypes[119]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7279,7 +7605,7 @@ func (x *FetchSiteAuthorInfoRequest) String() string {
 func (*FetchSiteAuthorInfoRequest) ProtoMessage() {}
 
 func (x *FetchSiteAuthorInfoRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_plugin_proto_msgTypes[116]
+	mi := &file_plugin_proto_msgTypes[119]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7292,7 +7618,7 @@ func (x *FetchSiteAuthorInfoRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use FetchSiteAuthorInfoRequest.ProtoReflect.Descriptor instead.
 func (*FetchSiteAuthorInfoRequest) Descriptor() ([]byte, []int) {
-	return file_plugin_proto_rawDescGZIP(), []int{116}
+	return file_plugin_proto_rawDescGZIP(), []int{119}
 }
 
 func (x *FetchSiteAuthorInfoRequest) GetSiteKey() string {
@@ -7329,7 +7655,7 @@ type AuthorInfoChunk struct {
 
 func (x *AuthorInfoChunk) Reset() {
 	*x = AuthorInfoChunk{}
-	mi := &file_plugin_proto_msgTypes[117]
+	mi := &file_plugin_proto_msgTypes[120]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7341,7 +7667,7 @@ func (x *AuthorInfoChunk) String() string {
 func (*AuthorInfoChunk) ProtoMessage() {}
 
 func (x *AuthorInfoChunk) ProtoReflect() protoreflect.Message {
-	mi := &file_plugin_proto_msgTypes[117]
+	mi := &file_plugin_proto_msgTypes[120]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7354,7 +7680,7 @@ func (x *AuthorInfoChunk) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AuthorInfoChunk.ProtoReflect.Descriptor instead.
 func (*AuthorInfoChunk) Descriptor() ([]byte, []int) {
-	return file_plugin_proto_rawDescGZIP(), []int{117}
+	return file_plugin_proto_rawDescGZIP(), []int{120}
 }
 
 func (x *AuthorInfoChunk) GetPayload() isAuthorInfoChunk_Payload {
@@ -7411,7 +7737,7 @@ type AuthorInfoMeta struct {
 
 func (x *AuthorInfoMeta) Reset() {
 	*x = AuthorInfoMeta{}
-	mi := &file_plugin_proto_msgTypes[118]
+	mi := &file_plugin_proto_msgTypes[121]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7423,7 +7749,7 @@ func (x *AuthorInfoMeta) String() string {
 func (*AuthorInfoMeta) ProtoMessage() {}
 
 func (x *AuthorInfoMeta) ProtoReflect() protoreflect.Message {
-	mi := &file_plugin_proto_msgTypes[118]
+	mi := &file_plugin_proto_msgTypes[121]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7436,7 +7762,7 @@ func (x *AuthorInfoMeta) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AuthorInfoMeta.ProtoReflect.Descriptor instead.
 func (*AuthorInfoMeta) Descriptor() ([]byte, []int) {
-	return file_plugin_proto_rawDescGZIP(), []int{118}
+	return file_plugin_proto_rawDescGZIP(), []int{121}
 }
 
 func (x *AuthorInfoMeta) GetAuthorName() string {
@@ -7483,7 +7809,7 @@ type AuthorResourceData struct {
 
 func (x *AuthorResourceData) Reset() {
 	*x = AuthorResourceData{}
-	mi := &file_plugin_proto_msgTypes[119]
+	mi := &file_plugin_proto_msgTypes[122]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7495,7 +7821,7 @@ func (x *AuthorResourceData) String() string {
 func (*AuthorResourceData) ProtoMessage() {}
 
 func (x *AuthorResourceData) ProtoReflect() protoreflect.Message {
-	mi := &file_plugin_proto_msgTypes[119]
+	mi := &file_plugin_proto_msgTypes[122]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7508,7 +7834,7 @@ func (x *AuthorResourceData) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AuthorResourceData.ProtoReflect.Descriptor instead.
 func (*AuthorResourceData) Descriptor() ([]byte, []int) {
-	return file_plugin_proto_rawDescGZIP(), []int{119}
+	return file_plugin_proto_rawDescGZIP(), []int{122}
 }
 
 func (x *AuthorResourceData) GetData() []byte {
@@ -7868,7 +8194,26 @@ const file_plugin_proto_rawDesc = "" +
 	"StoreSpecs\x12,\n" +
 	"\x05items\x18\x01 \x03(\v2\x16.plugins.StoreSpecMetaR\x05items\"2\n" +
 	"\x0eBrowserRequest\x12 \n" +
-	"\vextensionId\x18\x01 \x01(\tR\vextensionId\"r\n" +
+	"\vextensionId\x18\x01 \x01(\tR\vextensionId\"\x96\x02\n" +
+	"\vSubmitFrame\x12\x17\n" +
+	"\aitem_id\x18\x01 \x01(\tR\x06itemId\x12#\n" +
+	"\fextension_id\x18\x02 \x01(\tH\x00R\vextensionId\x121\n" +
+	"\x04task\x18\x03 \x01(\v2\x1b.plugins.TaskCreateResponseH\x00R\x04task\x122\n" +
+	"\x05batch\x18\x04 \x01(\v2\x1a.plugins.TaskChildrenBatchH\x00R\x05batch\x122\n" +
+	"\theartbeat\x18\x05 \x01(\v2\x12.plugins.HeartbeatH\x00R\theartbeat\x12&\n" +
+	"\x03end\x18\x06 \x01(\x0e2\x12.plugins.SubmitEndH\x00R\x03endB\x06\n" +
+	"\x04body\"A\n" +
+	"\x10SubmitItemResult\x12\x17\n" +
+	"\aitem_id\x18\x01 \x01(\tR\x06itemId\x12\x14\n" +
+	"\x05state\x18\x02 \x01(\tR\x05state\"\xc3\x01\n" +
+	"\rSubmitReceipt\x12\x14\n" +
+	"\x05state\x18\x01 \x01(\tR\x05state\x12\x1a\n" +
+	"\bretained\x18\x02 \x01(\x03R\bretained\x12\x16\n" +
+	"\x06failed\x18\x03 \x01(\x03R\x06failed\x12\x1f\n" +
+	"\vrolled_back\x18\x04 \x01(\x03R\n" +
+	"rolledBack\x12\x16\n" +
+	"\x06detail\x18\x05 \x01(\tR\x06detail\x12/\n" +
+	"\x05items\x18\x06 \x03(\v2\x19.plugins.SubmitItemResultR\x05items\"r\n" +
 	"\x18RegisterExtensionRequest\x12 \n" +
 	"\vextensionId\x18\x01 \x01(\tR\vextensionId\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x12 \n" +
@@ -8153,7 +8498,13 @@ const file_plugin_proto_rawDesc = "" +
 	"\x10CreateIntentKind\x12\"\n" +
 	"\x1eCREATE_INTENT_KIND_UNSPECIFIED\x10\x00\x12\x1f\n" +
 	"\x1bCREATE_INTENT_KIND_TO_PARSE\x10\x01\x12 \n" +
-	"\x1cCREATE_INTENT_KIND_CANCELLED\x10\x022\xc0\x01\n" +
+	"\x1cCREATE_INTENT_KIND_CANCELLED\x10\x02*A\n" +
+	"\tSubmitEnd\x12\v\n" +
+	"\aINVALID\x10\x00\x12\f\n" +
+	"\bCOMPLETE\x10\x01\x12\r\n" +
+	"\tCANCELLED\x10\x02\x12\n" +
+	"\n" +
+	"\x06FAILED\x10\x032\xc0\x01\n" +
 	"\x0fPluginLifecycle\x12?\n" +
 	"\bActivate\x12\x18.plugins.ActivateRequest\x1a\x19.plugins.ActivateResponse\x12*\n" +
 	"\bShutdown\x12\x0e.plugins.Empty\x1a\x0e.plugins.Empty\x12@\n" +
@@ -8170,8 +8521,9 @@ const file_plugin_proto_rawDesc = "" +
 	"\x15QueryWorkSetRelations\x12%.plugins.QueryWorkSetRelationsRequest\x1a&.plugins.QueryWorkSetRelationsResponse2w\n" +
 	"\x12SiteBrowserService\x12/\n" +
 	"\x04Open\x12\x17.plugins.BrowserRequest\x1a\x0e.plugins.Empty\x120\n" +
-	"\x05Close\x12\x17.plugins.BrowserRequest\x1a\x0e.plugins.Empty2\x9f\b\n" +
-	"\vHostService\x12E\n" +
+	"\x05Close\x12\x17.plugins.BrowserRequest\x1a\x0e.plugins.Empty2\xde\b\n" +
+	"\vHostService\x12=\n" +
+	"\vSubmitTasks\x12\x14.plugins.SubmitFrame\x1a\x16.plugins.SubmitReceipt(\x01\x12E\n" +
 	"\bGetValue\x12\x1a.plugins.StorageKeyRequest\x1a\x1d.plugins.StorageValueResponse\x128\n" +
 	"\bSetValue\x12\x1c.plugins.StorageEntryRequest\x1a\x0e.plugins.Empty\x12A\n" +
 	"\x11SetValueEncrypted\x12\x1c.plugins.StorageEntryRequest\x1a\x0e.plugins.Empty\x129\n" +
@@ -8229,322 +8581,333 @@ func file_plugin_proto_rawDescGZIP() []byte {
 	return file_plugin_proto_rawDescData
 }
 
-var file_plugin_proto_enumTypes = make([]protoimpl.EnumInfo, 1)
-var file_plugin_proto_msgTypes = make([]protoimpl.MessageInfo, 122)
+var file_plugin_proto_enumTypes = make([]protoimpl.EnumInfo, 2)
+var file_plugin_proto_msgTypes = make([]protoimpl.MessageInfo, 125)
 var file_plugin_proto_goTypes = []any{
 	(CreateIntentKind)(0),                 // 0: plugins.CreateIntentKind
-	(*Empty)(nil),                         // 1: plugins.Empty
-	(*Heartbeat)(nil),                     // 2: plugins.Heartbeat
-	(*Task)(nil),                          // 3: plugins.Task
-	(*Work)(nil),                          // 4: plugins.Work
-	(*WorkSet)(nil),                       // 5: plugins.WorkSet
-	(*SiteDTO)(nil),                       // 6: plugins.SiteDTO
-	(*LocalAuthorDTO)(nil),                // 7: plugins.LocalAuthorDTO
-	(*LocalTagDTO)(nil),                   // 8: plugins.LocalTagDTO
-	(*TaskSiteAuthorDTO)(nil),             // 9: plugins.TaskSiteAuthorDTO
-	(*TaskSiteTagDTO)(nil),                // 10: plugins.TaskSiteTagDTO
-	(*TaskWorkSetDTO)(nil),                // 11: plugins.TaskWorkSetDTO
-	(*TaskCreateChildResponse)(nil),       // 12: plugins.TaskCreateChildResponse
-	(*TaskCreateResponse)(nil),            // 13: plugins.TaskCreateResponse
-	(*WorkResponse)(nil),                  // 14: plugins.WorkResponse
-	(*TaskResParam)(nil),                  // 15: plugins.TaskResParam
-	(*ActivateRequest)(nil),               // 16: plugins.ActivateRequest
-	(*ActivateResponse)(nil),              // 17: plugins.ActivateResponse
-	(*SettingChangedRequest)(nil),         // 18: plugins.SettingChangedRequest
-	(*QueryWorkSetOrderRequest)(nil),      // 19: plugins.QueryWorkSetOrderRequest
-	(*QueryWorkSetOrderResponse)(nil),     // 20: plugins.QueryWorkSetOrderResponse
-	(*WorkOrderEntry)(nil),                // 21: plugins.WorkOrderEntry
-	(*QueryWorkSetRelationsRequest)(nil),  // 22: plugins.QueryWorkSetRelationsRequest
-	(*QueryWorkSetRelationsResponse)(nil), // 23: plugins.QueryWorkSetRelationsResponse
-	(*WorkSetRelationEntry)(nil),          // 24: plugins.WorkSetRelationEntry
-	(*CreateRequest)(nil),                 // 25: plugins.CreateRequest
-	(*CreateChunk)(nil),                   // 26: plugins.CreateChunk
-	(*CreateMode)(nil),                    // 27: plugins.CreateMode
-	(*CreateIntent)(nil),                  // 28: plugins.CreateIntent
-	(*TaskChildrenBatch)(nil),             // 29: plugins.TaskChildrenBatch
-	(*CreateWorkInfoRequest)(nil),         // 30: plugins.CreateWorkInfoRequest
-	(*StartRequest)(nil),                  // 31: plugins.StartRequest
-	(*RetryRequest)(nil),                  // 32: plugins.RetryRequest
-	(*TaskResParamMessage)(nil),           // 33: plugins.TaskResParamMessage
-	(*TaskResumeParam)(nil),               // 34: plugins.TaskResumeParam
-	(*StoreResumeOffset)(nil),             // 35: plugins.StoreResumeOffset
-	(*TaskResumeParamMessage)(nil),        // 36: plugins.TaskResumeParamMessage
-	(*StreamChunk)(nil),                   // 37: plugins.StreamChunk
-	(*StartFrame)(nil),                    // 38: plugins.StartFrame
-	(*ResumeFrame)(nil),                   // 39: plugins.ResumeFrame
-	(*PullRequest)(nil),                   // 40: plugins.PullRequest
-	(*StoreSpecMeta)(nil),                 // 41: plugins.StoreSpecMeta
-	(*StoreSpecs)(nil),                    // 42: plugins.StoreSpecs
-	(*BrowserRequest)(nil),                // 43: plugins.BrowserRequest
-	(*RegisterExtensionRequest)(nil),      // 44: plugins.RegisterExtensionRequest
-	(*UnregisterRequest)(nil),             // 45: plugins.UnregisterRequest
-	(*StorageKeyRequest)(nil),             // 46: plugins.StorageKeyRequest
-	(*StorageValue)(nil),                  // 47: plugins.StorageValue
-	(*StorageValueResponse)(nil),          // 48: plugins.StorageValueResponse
-	(*StorageEntryRequest)(nil),           // 49: plugins.StorageEntryRequest
-	(*AllStorageValuesResponse)(nil),      // 50: plugins.AllStorageValuesResponse
-	(*PreferenceValue)(nil),               // 51: plugins.PreferenceValue
-	(*PreferenceKeyRequest)(nil),          // 52: plugins.PreferenceKeyRequest
-	(*PreferenceEntryRequest)(nil),        // 53: plugins.PreferenceEntryRequest
-	(*PreferenceGetResponse)(nil),         // 54: plugins.PreferenceGetResponse
-	(*PreferenceListResponse)(nil),        // 55: plugins.PreferenceListResponse
-	(*ResolveProxyRequest)(nil),           // 56: plugins.ResolveProxyRequest
-	(*ResolveProxyResponse)(nil),          // 57: plugins.ResolveProxyResponse
-	(*CreateTaskRequest)(nil),             // 58: plugins.CreateTaskRequest
-	(*CreateTaskResponse)(nil),            // 59: plugins.CreateTaskResponse
-	(*GetPluginRootRequest)(nil),          // 60: plugins.GetPluginRootRequest
-	(*GetPluginRootResponse)(nil),         // 61: plugins.GetPluginRootResponse
-	(*LogRequest)(nil),                    // 62: plugins.LogRequest
-	(*PublishToFrontendRequest)(nil),      // 63: plugins.PublishToFrontendRequest
-	(*SubscribeFrontendRequest)(nil),      // 64: plugins.SubscribeFrontendRequest
-	(*FrontendMessage)(nil),               // 65: plugins.FrontendMessage
-	(*UnsubscribeFrontendRequest)(nil),    // 66: plugins.UnsubscribeFrontendRequest
-	(*PageRequest)(nil),                   // 67: plugins.PageRequest
-	(*PageInfo)(nil),                      // 68: plugins.PageInfo
-	(*GetWorkByIdRequest)(nil),            // 69: plugins.GetWorkByIdRequest
-	(*GetWorkBySiteKeyRequest)(nil),       // 70: plugins.GetWorkBySiteKeyRequest
-	(*WorkWithSite)(nil),                  // 71: plugins.WorkWithSite
-	(*QueryWorksRequest)(nil),             // 72: plugins.QueryWorksRequest
-	(*QueryWorksResponse)(nil),            // 73: plugins.QueryWorksResponse
-	(*ListResourcesByWorkIdRequest)(nil),  // 74: plugins.ListResourcesByWorkIdRequest
-	(*ListResourcesByWorkIdResponse)(nil), // 75: plugins.ListResourcesByWorkIdResponse
-	(*ResourceInfo)(nil),                  // 76: plugins.ResourceInfo
-	(*StoreInfo)(nil),                     // 77: plugins.StoreInfo
-	(*GetLocalAuthorByIdRequest)(nil),     // 78: plugins.GetLocalAuthorByIdRequest
-	(*QueryLocalAuthorsRequest)(nil),      // 79: plugins.QueryLocalAuthorsRequest
-	(*QueryLocalAuthorsResponse)(nil),     // 80: plugins.QueryLocalAuthorsResponse
-	(*GetSiteAuthorBySiteKeyRequest)(nil), // 81: plugins.GetSiteAuthorBySiteKeyRequest
-	(*SiteAuthorInfo)(nil),                // 82: plugins.SiteAuthorInfo
-	(*QuerySiteAuthorsRequest)(nil),       // 83: plugins.QuerySiteAuthorsRequest
-	(*QuerySiteAuthorsResponse)(nil),      // 84: plugins.QuerySiteAuthorsResponse
-	(*ListAuthorsByWorkIdRequest)(nil),    // 85: plugins.ListAuthorsByWorkIdRequest
-	(*WorkLocalAuthorEntry)(nil),          // 86: plugins.WorkLocalAuthorEntry
-	(*WorkSiteAuthorEntry)(nil),           // 87: plugins.WorkSiteAuthorEntry
-	(*ListAuthorsByWorkIdResponse)(nil),   // 88: plugins.ListAuthorsByWorkIdResponse
-	(*GetLocalTagByIdRequest)(nil),        // 89: plugins.GetLocalTagByIdRequest
-	(*QueryLocalTagsRequest)(nil),         // 90: plugins.QueryLocalTagsRequest
-	(*QueryLocalTagsResponse)(nil),        // 91: plugins.QueryLocalTagsResponse
-	(*GetSiteTagBySiteKeyRequest)(nil),    // 92: plugins.GetSiteTagBySiteKeyRequest
-	(*SiteTagInfo)(nil),                   // 93: plugins.SiteTagInfo
-	(*QuerySiteTagsRequest)(nil),          // 94: plugins.QuerySiteTagsRequest
-	(*QuerySiteTagsResponse)(nil),         // 95: plugins.QuerySiteTagsResponse
-	(*ListTagsByWorkIdRequest)(nil),       // 96: plugins.ListTagsByWorkIdRequest
-	(*WorkLocalTagEntry)(nil),             // 97: plugins.WorkLocalTagEntry
-	(*WorkSiteTagEntry)(nil),              // 98: plugins.WorkSiteTagEntry
-	(*ListTagsByWorkIdResponse)(nil),      // 99: plugins.ListTagsByWorkIdResponse
-	(*GetWorkSetByIdRequest)(nil),         // 100: plugins.GetWorkSetByIdRequest
-	(*GetWorkSetBySiteKeyRequest)(nil),    // 101: plugins.GetWorkSetBySiteKeyRequest
-	(*ListWorkSetsByWorkIdRequest)(nil),   // 102: plugins.ListWorkSetsByWorkIdRequest
-	(*ListWorkSetsByWorkIdResponse)(nil),  // 103: plugins.ListWorkSetsByWorkIdResponse
-	(*ListParentWorkSetsRequest)(nil),     // 104: plugins.ListParentWorkSetsRequest
-	(*ListParentWorkSetsResponse)(nil),    // 105: plugins.ListParentWorkSetsResponse
-	(*ListChildWorkSetsRequest)(nil),      // 106: plugins.ListChildWorkSetsRequest
-	(*ListChildWorkSetsResponse)(nil),     // 107: plugins.ListChildWorkSetsResponse
-	(*QueryLocalWorkSetsRequest)(nil),     // 108: plugins.QueryLocalWorkSetsRequest
-	(*WorkSetNameEntry)(nil),              // 109: plugins.WorkSetNameEntry
-	(*QueryLocalWorkSetsResponse)(nil),    // 110: plugins.QueryLocalWorkSetsResponse
-	(*ListSitesResponse)(nil),             // 111: plugins.ListSitesResponse
-	(*ListResourceTypesResponse)(nil),     // 112: plugins.ListResourceTypesResponse
-	(*ResourceTypeSpec)(nil),              // 113: plugins.ResourceTypeSpec
-	(*StoreRoleSpec)(nil),                 // 114: plugins.StoreRoleSpec
-	(*StoreStandard)(nil),                 // 115: plugins.StoreStandard
-	(*GetWorkDirResponse)(nil),            // 116: plugins.GetWorkDirResponse
-	(*FetchSiteAuthorInfoRequest)(nil),    // 117: plugins.FetchSiteAuthorInfoRequest
-	(*AuthorInfoChunk)(nil),               // 118: plugins.AuthorInfoChunk
-	(*AuthorInfoMeta)(nil),                // 119: plugins.AuthorInfoMeta
-	(*AuthorResourceData)(nil),            // 120: plugins.AuthorResourceData
-	nil,                                   // 121: plugins.AllStorageValuesResponse.ValuesEntry
-	nil,                                   // 122: plugins.ResourceTypeSpec.StoreStandardsEntry
+	(SubmitEnd)(0),                        // 1: plugins.SubmitEnd
+	(*Empty)(nil),                         // 2: plugins.Empty
+	(*Heartbeat)(nil),                     // 3: plugins.Heartbeat
+	(*Task)(nil),                          // 4: plugins.Task
+	(*Work)(nil),                          // 5: plugins.Work
+	(*WorkSet)(nil),                       // 6: plugins.WorkSet
+	(*SiteDTO)(nil),                       // 7: plugins.SiteDTO
+	(*LocalAuthorDTO)(nil),                // 8: plugins.LocalAuthorDTO
+	(*LocalTagDTO)(nil),                   // 9: plugins.LocalTagDTO
+	(*TaskSiteAuthorDTO)(nil),             // 10: plugins.TaskSiteAuthorDTO
+	(*TaskSiteTagDTO)(nil),                // 11: plugins.TaskSiteTagDTO
+	(*TaskWorkSetDTO)(nil),                // 12: plugins.TaskWorkSetDTO
+	(*TaskCreateChildResponse)(nil),       // 13: plugins.TaskCreateChildResponse
+	(*TaskCreateResponse)(nil),            // 14: plugins.TaskCreateResponse
+	(*WorkResponse)(nil),                  // 15: plugins.WorkResponse
+	(*TaskResParam)(nil),                  // 16: plugins.TaskResParam
+	(*ActivateRequest)(nil),               // 17: plugins.ActivateRequest
+	(*ActivateResponse)(nil),              // 18: plugins.ActivateResponse
+	(*SettingChangedRequest)(nil),         // 19: plugins.SettingChangedRequest
+	(*QueryWorkSetOrderRequest)(nil),      // 20: plugins.QueryWorkSetOrderRequest
+	(*QueryWorkSetOrderResponse)(nil),     // 21: plugins.QueryWorkSetOrderResponse
+	(*WorkOrderEntry)(nil),                // 22: plugins.WorkOrderEntry
+	(*QueryWorkSetRelationsRequest)(nil),  // 23: plugins.QueryWorkSetRelationsRequest
+	(*QueryWorkSetRelationsResponse)(nil), // 24: plugins.QueryWorkSetRelationsResponse
+	(*WorkSetRelationEntry)(nil),          // 25: plugins.WorkSetRelationEntry
+	(*CreateRequest)(nil),                 // 26: plugins.CreateRequest
+	(*CreateChunk)(nil),                   // 27: plugins.CreateChunk
+	(*CreateMode)(nil),                    // 28: plugins.CreateMode
+	(*CreateIntent)(nil),                  // 29: plugins.CreateIntent
+	(*TaskChildrenBatch)(nil),             // 30: plugins.TaskChildrenBatch
+	(*CreateWorkInfoRequest)(nil),         // 31: plugins.CreateWorkInfoRequest
+	(*StartRequest)(nil),                  // 32: plugins.StartRequest
+	(*RetryRequest)(nil),                  // 33: plugins.RetryRequest
+	(*TaskResParamMessage)(nil),           // 34: plugins.TaskResParamMessage
+	(*TaskResumeParam)(nil),               // 35: plugins.TaskResumeParam
+	(*StoreResumeOffset)(nil),             // 36: plugins.StoreResumeOffset
+	(*TaskResumeParamMessage)(nil),        // 37: plugins.TaskResumeParamMessage
+	(*StreamChunk)(nil),                   // 38: plugins.StreamChunk
+	(*StartFrame)(nil),                    // 39: plugins.StartFrame
+	(*ResumeFrame)(nil),                   // 40: plugins.ResumeFrame
+	(*PullRequest)(nil),                   // 41: plugins.PullRequest
+	(*StoreSpecMeta)(nil),                 // 42: plugins.StoreSpecMeta
+	(*StoreSpecs)(nil),                    // 43: plugins.StoreSpecs
+	(*BrowserRequest)(nil),                // 44: plugins.BrowserRequest
+	(*SubmitFrame)(nil),                   // 45: plugins.SubmitFrame
+	(*SubmitItemResult)(nil),              // 46: plugins.SubmitItemResult
+	(*SubmitReceipt)(nil),                 // 47: plugins.SubmitReceipt
+	(*RegisterExtensionRequest)(nil),      // 48: plugins.RegisterExtensionRequest
+	(*UnregisterRequest)(nil),             // 49: plugins.UnregisterRequest
+	(*StorageKeyRequest)(nil),             // 50: plugins.StorageKeyRequest
+	(*StorageValue)(nil),                  // 51: plugins.StorageValue
+	(*StorageValueResponse)(nil),          // 52: plugins.StorageValueResponse
+	(*StorageEntryRequest)(nil),           // 53: plugins.StorageEntryRequest
+	(*AllStorageValuesResponse)(nil),      // 54: plugins.AllStorageValuesResponse
+	(*PreferenceValue)(nil),               // 55: plugins.PreferenceValue
+	(*PreferenceKeyRequest)(nil),          // 56: plugins.PreferenceKeyRequest
+	(*PreferenceEntryRequest)(nil),        // 57: plugins.PreferenceEntryRequest
+	(*PreferenceGetResponse)(nil),         // 58: plugins.PreferenceGetResponse
+	(*PreferenceListResponse)(nil),        // 59: plugins.PreferenceListResponse
+	(*ResolveProxyRequest)(nil),           // 60: plugins.ResolveProxyRequest
+	(*ResolveProxyResponse)(nil),          // 61: plugins.ResolveProxyResponse
+	(*CreateTaskRequest)(nil),             // 62: plugins.CreateTaskRequest
+	(*CreateTaskResponse)(nil),            // 63: plugins.CreateTaskResponse
+	(*GetPluginRootRequest)(nil),          // 64: plugins.GetPluginRootRequest
+	(*GetPluginRootResponse)(nil),         // 65: plugins.GetPluginRootResponse
+	(*LogRequest)(nil),                    // 66: plugins.LogRequest
+	(*PublishToFrontendRequest)(nil),      // 67: plugins.PublishToFrontendRequest
+	(*SubscribeFrontendRequest)(nil),      // 68: plugins.SubscribeFrontendRequest
+	(*FrontendMessage)(nil),               // 69: plugins.FrontendMessage
+	(*UnsubscribeFrontendRequest)(nil),    // 70: plugins.UnsubscribeFrontendRequest
+	(*PageRequest)(nil),                   // 71: plugins.PageRequest
+	(*PageInfo)(nil),                      // 72: plugins.PageInfo
+	(*GetWorkByIdRequest)(nil),            // 73: plugins.GetWorkByIdRequest
+	(*GetWorkBySiteKeyRequest)(nil),       // 74: plugins.GetWorkBySiteKeyRequest
+	(*WorkWithSite)(nil),                  // 75: plugins.WorkWithSite
+	(*QueryWorksRequest)(nil),             // 76: plugins.QueryWorksRequest
+	(*QueryWorksResponse)(nil),            // 77: plugins.QueryWorksResponse
+	(*ListResourcesByWorkIdRequest)(nil),  // 78: plugins.ListResourcesByWorkIdRequest
+	(*ListResourcesByWorkIdResponse)(nil), // 79: plugins.ListResourcesByWorkIdResponse
+	(*ResourceInfo)(nil),                  // 80: plugins.ResourceInfo
+	(*StoreInfo)(nil),                     // 81: plugins.StoreInfo
+	(*GetLocalAuthorByIdRequest)(nil),     // 82: plugins.GetLocalAuthorByIdRequest
+	(*QueryLocalAuthorsRequest)(nil),      // 83: plugins.QueryLocalAuthorsRequest
+	(*QueryLocalAuthorsResponse)(nil),     // 84: plugins.QueryLocalAuthorsResponse
+	(*GetSiteAuthorBySiteKeyRequest)(nil), // 85: plugins.GetSiteAuthorBySiteKeyRequest
+	(*SiteAuthorInfo)(nil),                // 86: plugins.SiteAuthorInfo
+	(*QuerySiteAuthorsRequest)(nil),       // 87: plugins.QuerySiteAuthorsRequest
+	(*QuerySiteAuthorsResponse)(nil),      // 88: plugins.QuerySiteAuthorsResponse
+	(*ListAuthorsByWorkIdRequest)(nil),    // 89: plugins.ListAuthorsByWorkIdRequest
+	(*WorkLocalAuthorEntry)(nil),          // 90: plugins.WorkLocalAuthorEntry
+	(*WorkSiteAuthorEntry)(nil),           // 91: plugins.WorkSiteAuthorEntry
+	(*ListAuthorsByWorkIdResponse)(nil),   // 92: plugins.ListAuthorsByWorkIdResponse
+	(*GetLocalTagByIdRequest)(nil),        // 93: plugins.GetLocalTagByIdRequest
+	(*QueryLocalTagsRequest)(nil),         // 94: plugins.QueryLocalTagsRequest
+	(*QueryLocalTagsResponse)(nil),        // 95: plugins.QueryLocalTagsResponse
+	(*GetSiteTagBySiteKeyRequest)(nil),    // 96: plugins.GetSiteTagBySiteKeyRequest
+	(*SiteTagInfo)(nil),                   // 97: plugins.SiteTagInfo
+	(*QuerySiteTagsRequest)(nil),          // 98: plugins.QuerySiteTagsRequest
+	(*QuerySiteTagsResponse)(nil),         // 99: plugins.QuerySiteTagsResponse
+	(*ListTagsByWorkIdRequest)(nil),       // 100: plugins.ListTagsByWorkIdRequest
+	(*WorkLocalTagEntry)(nil),             // 101: plugins.WorkLocalTagEntry
+	(*WorkSiteTagEntry)(nil),              // 102: plugins.WorkSiteTagEntry
+	(*ListTagsByWorkIdResponse)(nil),      // 103: plugins.ListTagsByWorkIdResponse
+	(*GetWorkSetByIdRequest)(nil),         // 104: plugins.GetWorkSetByIdRequest
+	(*GetWorkSetBySiteKeyRequest)(nil),    // 105: plugins.GetWorkSetBySiteKeyRequest
+	(*ListWorkSetsByWorkIdRequest)(nil),   // 106: plugins.ListWorkSetsByWorkIdRequest
+	(*ListWorkSetsByWorkIdResponse)(nil),  // 107: plugins.ListWorkSetsByWorkIdResponse
+	(*ListParentWorkSetsRequest)(nil),     // 108: plugins.ListParentWorkSetsRequest
+	(*ListParentWorkSetsResponse)(nil),    // 109: plugins.ListParentWorkSetsResponse
+	(*ListChildWorkSetsRequest)(nil),      // 110: plugins.ListChildWorkSetsRequest
+	(*ListChildWorkSetsResponse)(nil),     // 111: plugins.ListChildWorkSetsResponse
+	(*QueryLocalWorkSetsRequest)(nil),     // 112: plugins.QueryLocalWorkSetsRequest
+	(*WorkSetNameEntry)(nil),              // 113: plugins.WorkSetNameEntry
+	(*QueryLocalWorkSetsResponse)(nil),    // 114: plugins.QueryLocalWorkSetsResponse
+	(*ListSitesResponse)(nil),             // 115: plugins.ListSitesResponse
+	(*ListResourceTypesResponse)(nil),     // 116: plugins.ListResourceTypesResponse
+	(*ResourceTypeSpec)(nil),              // 117: plugins.ResourceTypeSpec
+	(*StoreRoleSpec)(nil),                 // 118: plugins.StoreRoleSpec
+	(*StoreStandard)(nil),                 // 119: plugins.StoreStandard
+	(*GetWorkDirResponse)(nil),            // 120: plugins.GetWorkDirResponse
+	(*FetchSiteAuthorInfoRequest)(nil),    // 121: plugins.FetchSiteAuthorInfoRequest
+	(*AuthorInfoChunk)(nil),               // 122: plugins.AuthorInfoChunk
+	(*AuthorInfoMeta)(nil),                // 123: plugins.AuthorInfoMeta
+	(*AuthorResourceData)(nil),            // 124: plugins.AuthorResourceData
+	nil,                                   // 125: plugins.AllStorageValuesResponse.ValuesEntry
+	nil,                                   // 126: plugins.ResourceTypeSpec.StoreStandardsEntry
 }
 var file_plugin_proto_depIdxs = []int32{
-	12,  // 0: plugins.TaskCreateResponse.children:type_name -> plugins.TaskCreateChildResponse
-	4,   // 1: plugins.WorkResponse.work:type_name -> plugins.Work
-	6,   // 2: plugins.WorkResponse.site:type_name -> plugins.SiteDTO
-	7,   // 3: plugins.WorkResponse.localAuthors:type_name -> plugins.LocalAuthorDTO
-	8,   // 4: plugins.WorkResponse.localTags:type_name -> plugins.LocalTagDTO
-	9,   // 5: plugins.WorkResponse.siteAuthors:type_name -> plugins.TaskSiteAuthorDTO
-	10,  // 6: plugins.WorkResponse.siteTags:type_name -> plugins.TaskSiteTagDTO
-	11,  // 7: plugins.WorkResponse.workSets:type_name -> plugins.TaskWorkSetDTO
-	3,   // 8: plugins.TaskResParam.task:type_name -> plugins.Task
-	21,  // 9: plugins.QueryWorkSetOrderResponse.entries:type_name -> plugins.WorkOrderEntry
-	24,  // 10: plugins.QueryWorkSetRelationsResponse.parents:type_name -> plugins.WorkSetRelationEntry
-	27,  // 11: plugins.CreateChunk.mode:type_name -> plugins.CreateMode
-	13,  // 12: plugins.CreateChunk.task:type_name -> plugins.TaskCreateResponse
-	2,   // 13: plugins.CreateChunk.heartbeat:type_name -> plugins.Heartbeat
-	28,  // 14: plugins.CreateChunk.intent:type_name -> plugins.CreateIntent
-	29,  // 15: plugins.CreateChunk.children_batch:type_name -> plugins.TaskChildrenBatch
+	13,  // 0: plugins.TaskCreateResponse.children:type_name -> plugins.TaskCreateChildResponse
+	5,   // 1: plugins.WorkResponse.work:type_name -> plugins.Work
+	7,   // 2: plugins.WorkResponse.site:type_name -> plugins.SiteDTO
+	8,   // 3: plugins.WorkResponse.localAuthors:type_name -> plugins.LocalAuthorDTO
+	9,   // 4: plugins.WorkResponse.localTags:type_name -> plugins.LocalTagDTO
+	10,  // 5: plugins.WorkResponse.siteAuthors:type_name -> plugins.TaskSiteAuthorDTO
+	11,  // 6: plugins.WorkResponse.siteTags:type_name -> plugins.TaskSiteTagDTO
+	12,  // 7: plugins.WorkResponse.workSets:type_name -> plugins.TaskWorkSetDTO
+	4,   // 8: plugins.TaskResParam.task:type_name -> plugins.Task
+	22,  // 9: plugins.QueryWorkSetOrderResponse.entries:type_name -> plugins.WorkOrderEntry
+	25,  // 10: plugins.QueryWorkSetRelationsResponse.parents:type_name -> plugins.WorkSetRelationEntry
+	28,  // 11: plugins.CreateChunk.mode:type_name -> plugins.CreateMode
+	14,  // 12: plugins.CreateChunk.task:type_name -> plugins.TaskCreateResponse
+	3,   // 13: plugins.CreateChunk.heartbeat:type_name -> plugins.Heartbeat
+	29,  // 14: plugins.CreateChunk.intent:type_name -> plugins.CreateIntent
+	30,  // 15: plugins.CreateChunk.children_batch:type_name -> plugins.TaskChildrenBatch
 	0,   // 16: plugins.CreateIntent.kind:type_name -> plugins.CreateIntentKind
-	12,  // 17: plugins.TaskChildrenBatch.items:type_name -> plugins.TaskCreateChildResponse
-	3,   // 18: plugins.CreateWorkInfoRequest.task:type_name -> plugins.Task
-	3,   // 19: plugins.StartRequest.task:type_name -> plugins.Task
-	3,   // 20: plugins.RetryRequest.task:type_name -> plugins.Task
-	15,  // 21: plugins.TaskResParamMessage.param:type_name -> plugins.TaskResParam
-	3,   // 22: plugins.TaskResumeParam.task:type_name -> plugins.Task
-	35,  // 23: plugins.TaskResumeParam.streamOffsets:type_name -> plugins.StoreResumeOffset
-	34,  // 24: plugins.TaskResumeParamMessage.param:type_name -> plugins.TaskResumeParam
-	14,  // 25: plugins.StreamChunk.workResponse:type_name -> plugins.WorkResponse
-	42,  // 26: plugins.StreamChunk.specs:type_name -> plugins.StoreSpecs
-	2,   // 27: plugins.StreamChunk.heartbeat:type_name -> plugins.Heartbeat
-	31,  // 28: plugins.StartFrame.start:type_name -> plugins.StartRequest
-	40,  // 29: plugins.StartFrame.pull:type_name -> plugins.PullRequest
-	36,  // 30: plugins.ResumeFrame.resume:type_name -> plugins.TaskResumeParamMessage
-	40,  // 31: plugins.ResumeFrame.pull:type_name -> plugins.PullRequest
-	41,  // 32: plugins.StoreSpecs.items:type_name -> plugins.StoreSpecMeta
-	121, // 33: plugins.AllStorageValuesResponse.values:type_name -> plugins.AllStorageValuesResponse.ValuesEntry
-	51,  // 34: plugins.PreferenceEntryRequest.value:type_name -> plugins.PreferenceValue
-	51,  // 35: plugins.PreferenceGetResponse.value:type_name -> plugins.PreferenceValue
-	4,   // 36: plugins.WorkWithSite.work:type_name -> plugins.Work
-	6,   // 37: plugins.WorkWithSite.site:type_name -> plugins.SiteDTO
-	67,  // 38: plugins.QueryWorksRequest.page:type_name -> plugins.PageRequest
-	71,  // 39: plugins.QueryWorksResponse.items:type_name -> plugins.WorkWithSite
-	68,  // 40: plugins.QueryWorksResponse.page:type_name -> plugins.PageInfo
-	76,  // 41: plugins.ListResourcesByWorkIdResponse.items:type_name -> plugins.ResourceInfo
-	77,  // 42: plugins.ResourceInfo.stores:type_name -> plugins.StoreInfo
-	67,  // 43: plugins.QueryLocalAuthorsRequest.page:type_name -> plugins.PageRequest
-	7,   // 44: plugins.QueryLocalAuthorsResponse.items:type_name -> plugins.LocalAuthorDTO
-	68,  // 45: plugins.QueryLocalAuthorsResponse.page:type_name -> plugins.PageInfo
-	67,  // 46: plugins.QuerySiteAuthorsRequest.page:type_name -> plugins.PageRequest
-	82,  // 47: plugins.QuerySiteAuthorsResponse.items:type_name -> plugins.SiteAuthorInfo
-	68,  // 48: plugins.QuerySiteAuthorsResponse.page:type_name -> plugins.PageInfo
-	7,   // 49: plugins.WorkLocalAuthorEntry.author:type_name -> plugins.LocalAuthorDTO
-	82,  // 50: plugins.WorkSiteAuthorEntry.author:type_name -> plugins.SiteAuthorInfo
-	86,  // 51: plugins.ListAuthorsByWorkIdResponse.local_authors:type_name -> plugins.WorkLocalAuthorEntry
-	87,  // 52: plugins.ListAuthorsByWorkIdResponse.site_authors:type_name -> plugins.WorkSiteAuthorEntry
-	67,  // 53: plugins.QueryLocalTagsRequest.page:type_name -> plugins.PageRequest
-	8,   // 54: plugins.QueryLocalTagsResponse.items:type_name -> plugins.LocalTagDTO
-	68,  // 55: plugins.QueryLocalTagsResponse.page:type_name -> plugins.PageInfo
-	67,  // 56: plugins.QuerySiteTagsRequest.page:type_name -> plugins.PageRequest
-	93,  // 57: plugins.QuerySiteTagsResponse.items:type_name -> plugins.SiteTagInfo
-	68,  // 58: plugins.QuerySiteTagsResponse.page:type_name -> plugins.PageInfo
-	8,   // 59: plugins.WorkLocalTagEntry.tag:type_name -> plugins.LocalTagDTO
-	93,  // 60: plugins.WorkSiteTagEntry.tag:type_name -> plugins.SiteTagInfo
-	97,  // 61: plugins.ListTagsByWorkIdResponse.local_tags:type_name -> plugins.WorkLocalTagEntry
-	98,  // 62: plugins.ListTagsByWorkIdResponse.site_tags:type_name -> plugins.WorkSiteTagEntry
-	5,   // 63: plugins.ListWorkSetsByWorkIdResponse.items:type_name -> plugins.WorkSet
-	5,   // 64: plugins.ListParentWorkSetsResponse.items:type_name -> plugins.WorkSet
-	5,   // 65: plugins.ListChildWorkSetsResponse.items:type_name -> plugins.WorkSet
-	67,  // 66: plugins.QueryLocalWorkSetsRequest.page:type_name -> plugins.PageRequest
-	109, // 67: plugins.QueryLocalWorkSetsResponse.items:type_name -> plugins.WorkSetNameEntry
-	68,  // 68: plugins.QueryLocalWorkSetsResponse.page:type_name -> plugins.PageInfo
-	6,   // 69: plugins.ListSitesResponse.items:type_name -> plugins.SiteDTO
-	113, // 70: plugins.ListResourceTypesResponse.items:type_name -> plugins.ResourceTypeSpec
-	114, // 71: plugins.ResourceTypeSpec.roles:type_name -> plugins.StoreRoleSpec
-	122, // 72: plugins.ResourceTypeSpec.store_standards:type_name -> plugins.ResourceTypeSpec.StoreStandardsEntry
-	119, // 73: plugins.AuthorInfoChunk.meta:type_name -> plugins.AuthorInfoMeta
-	120, // 74: plugins.AuthorInfoChunk.resource:type_name -> plugins.AuthorResourceData
-	47,  // 75: plugins.AllStorageValuesResponse.ValuesEntry.value:type_name -> plugins.StorageValue
-	115, // 76: plugins.ResourceTypeSpec.StoreStandardsEntry.value:type_name -> plugins.StoreStandard
-	16,  // 77: plugins.PluginLifecycle.Activate:input_type -> plugins.ActivateRequest
-	1,   // 78: plugins.PluginLifecycle.Shutdown:input_type -> plugins.Empty
-	18,  // 79: plugins.PluginLifecycle.SettingChanged:input_type -> plugins.SettingChangedRequest
-	25,  // 80: plugins.WorkFetchService.Create:input_type -> plugins.CreateRequest
-	30,  // 81: plugins.WorkFetchService.CreateWorkInfo:input_type -> plugins.CreateWorkInfoRequest
-	38,  // 82: plugins.WorkFetchService.Start:input_type -> plugins.StartFrame
-	32,  // 83: plugins.WorkFetchService.Retry:input_type -> plugins.RetryRequest
-	33,  // 84: plugins.WorkFetchService.Pause:input_type -> plugins.TaskResParamMessage
-	33,  // 85: plugins.WorkFetchService.Stop:input_type -> plugins.TaskResParamMessage
-	39,  // 86: plugins.WorkFetchService.Resume:input_type -> plugins.ResumeFrame
-	19,  // 87: plugins.WorkFetchService.QueryWorkSetOrder:input_type -> plugins.QueryWorkSetOrderRequest
-	22,  // 88: plugins.WorkFetchService.QueryWorkSetRelations:input_type -> plugins.QueryWorkSetRelationsRequest
-	43,  // 89: plugins.SiteBrowserService.Open:input_type -> plugins.BrowserRequest
-	43,  // 90: plugins.SiteBrowserService.Close:input_type -> plugins.BrowserRequest
-	46,  // 91: plugins.HostService.GetValue:input_type -> plugins.StorageKeyRequest
-	49,  // 92: plugins.HostService.SetValue:input_type -> plugins.StorageEntryRequest
-	49,  // 93: plugins.HostService.SetValueEncrypted:input_type -> plugins.StorageEntryRequest
-	46,  // 94: plugins.HostService.DeleteValue:input_type -> plugins.StorageKeyRequest
-	1,   // 95: plugins.HostService.GetAllValues:input_type -> plugins.Empty
-	52,  // 96: plugins.HostService.GetPreference:input_type -> plugins.PreferenceKeyRequest
-	53,  // 97: plugins.HostService.SetPreference:input_type -> plugins.PreferenceEntryRequest
-	1,   // 98: plugins.HostService.ListMyPreferences:input_type -> plugins.Empty
-	56,  // 99: plugins.HostService.ResolveProxy:input_type -> plugins.ResolveProxyRequest
-	58,  // 100: plugins.HostService.CreateTask:input_type -> plugins.CreateTaskRequest
-	60,  // 101: plugins.HostService.GetPluginRoot:input_type -> plugins.GetPluginRootRequest
-	62,  // 102: plugins.HostService.Log:input_type -> plugins.LogRequest
-	63,  // 103: plugins.HostService.PublishToFrontend:input_type -> plugins.PublishToFrontendRequest
-	64,  // 104: plugins.HostService.SubscribeFrontend:input_type -> plugins.SubscribeFrontendRequest
-	66,  // 105: plugins.HostService.UnsubscribeFrontend:input_type -> plugins.UnsubscribeFrontendRequest
-	69,  // 106: plugins.LibraryQuery.GetWorkById:input_type -> plugins.GetWorkByIdRequest
-	70,  // 107: plugins.LibraryQuery.GetWorkBySiteKey:input_type -> plugins.GetWorkBySiteKeyRequest
-	72,  // 108: plugins.LibraryQuery.QueryWorks:input_type -> plugins.QueryWorksRequest
-	74,  // 109: plugins.LibraryQuery.ListResourcesByWorkId:input_type -> plugins.ListResourcesByWorkIdRequest
-	78,  // 110: plugins.LibraryQuery.GetLocalAuthorById:input_type -> plugins.GetLocalAuthorByIdRequest
-	79,  // 111: plugins.LibraryQuery.QueryLocalAuthors:input_type -> plugins.QueryLocalAuthorsRequest
-	81,  // 112: plugins.LibraryQuery.GetSiteAuthorBySiteKey:input_type -> plugins.GetSiteAuthorBySiteKeyRequest
-	83,  // 113: plugins.LibraryQuery.QuerySiteAuthors:input_type -> plugins.QuerySiteAuthorsRequest
-	85,  // 114: plugins.LibraryQuery.ListAuthorsByWorkId:input_type -> plugins.ListAuthorsByWorkIdRequest
-	89,  // 115: plugins.LibraryQuery.GetLocalTagById:input_type -> plugins.GetLocalTagByIdRequest
-	90,  // 116: plugins.LibraryQuery.QueryLocalTags:input_type -> plugins.QueryLocalTagsRequest
-	92,  // 117: plugins.LibraryQuery.GetSiteTagBySiteKey:input_type -> plugins.GetSiteTagBySiteKeyRequest
-	94,  // 118: plugins.LibraryQuery.QuerySiteTags:input_type -> plugins.QuerySiteTagsRequest
-	96,  // 119: plugins.LibraryQuery.ListTagsByWorkId:input_type -> plugins.ListTagsByWorkIdRequest
-	100, // 120: plugins.LibraryQuery.GetWorkSetById:input_type -> plugins.GetWorkSetByIdRequest
-	101, // 121: plugins.LibraryQuery.GetWorkSetBySiteKey:input_type -> plugins.GetWorkSetBySiteKeyRequest
-	102, // 122: plugins.LibraryQuery.ListWorkSetsByWorkId:input_type -> plugins.ListWorkSetsByWorkIdRequest
-	104, // 123: plugins.LibraryQuery.ListParentWorkSets:input_type -> plugins.ListParentWorkSetsRequest
-	106, // 124: plugins.LibraryQuery.ListChildWorkSets:input_type -> plugins.ListChildWorkSetsRequest
-	108, // 125: plugins.LibraryQuery.QueryLocalWorkSets:input_type -> plugins.QueryLocalWorkSetsRequest
-	1,   // 126: plugins.LibraryQuery.ListSites:input_type -> plugins.Empty
-	1,   // 127: plugins.LibraryQuery.ListResourceTypes:input_type -> plugins.Empty
-	1,   // 128: plugins.LibraryQuery.GetWorkDir:input_type -> plugins.Empty
-	117, // 129: plugins.SiteAuthorFetchService.FetchSiteAuthorInfo:input_type -> plugins.FetchSiteAuthorInfoRequest
-	17,  // 130: plugins.PluginLifecycle.Activate:output_type -> plugins.ActivateResponse
-	1,   // 131: plugins.PluginLifecycle.Shutdown:output_type -> plugins.Empty
-	1,   // 132: plugins.PluginLifecycle.SettingChanged:output_type -> plugins.Empty
-	26,  // 133: plugins.WorkFetchService.Create:output_type -> plugins.CreateChunk
-	14,  // 134: plugins.WorkFetchService.CreateWorkInfo:output_type -> plugins.WorkResponse
-	37,  // 135: plugins.WorkFetchService.Start:output_type -> plugins.StreamChunk
-	14,  // 136: plugins.WorkFetchService.Retry:output_type -> plugins.WorkResponse
-	1,   // 137: plugins.WorkFetchService.Pause:output_type -> plugins.Empty
-	1,   // 138: plugins.WorkFetchService.Stop:output_type -> plugins.Empty
-	37,  // 139: plugins.WorkFetchService.Resume:output_type -> plugins.StreamChunk
-	20,  // 140: plugins.WorkFetchService.QueryWorkSetOrder:output_type -> plugins.QueryWorkSetOrderResponse
-	23,  // 141: plugins.WorkFetchService.QueryWorkSetRelations:output_type -> plugins.QueryWorkSetRelationsResponse
-	1,   // 142: plugins.SiteBrowserService.Open:output_type -> plugins.Empty
-	1,   // 143: plugins.SiteBrowserService.Close:output_type -> plugins.Empty
-	48,  // 144: plugins.HostService.GetValue:output_type -> plugins.StorageValueResponse
-	1,   // 145: plugins.HostService.SetValue:output_type -> plugins.Empty
-	1,   // 146: plugins.HostService.SetValueEncrypted:output_type -> plugins.Empty
-	1,   // 147: plugins.HostService.DeleteValue:output_type -> plugins.Empty
-	50,  // 148: plugins.HostService.GetAllValues:output_type -> plugins.AllStorageValuesResponse
-	54,  // 149: plugins.HostService.GetPreference:output_type -> plugins.PreferenceGetResponse
-	1,   // 150: plugins.HostService.SetPreference:output_type -> plugins.Empty
-	55,  // 151: plugins.HostService.ListMyPreferences:output_type -> plugins.PreferenceListResponse
-	57,  // 152: plugins.HostService.ResolveProxy:output_type -> plugins.ResolveProxyResponse
-	59,  // 153: plugins.HostService.CreateTask:output_type -> plugins.CreateTaskResponse
-	61,  // 154: plugins.HostService.GetPluginRoot:output_type -> plugins.GetPluginRootResponse
-	1,   // 155: plugins.HostService.Log:output_type -> plugins.Empty
-	1,   // 156: plugins.HostService.PublishToFrontend:output_type -> plugins.Empty
-	65,  // 157: plugins.HostService.SubscribeFrontend:output_type -> plugins.FrontendMessage
-	1,   // 158: plugins.HostService.UnsubscribeFrontend:output_type -> plugins.Empty
-	71,  // 159: plugins.LibraryQuery.GetWorkById:output_type -> plugins.WorkWithSite
-	71,  // 160: plugins.LibraryQuery.GetWorkBySiteKey:output_type -> plugins.WorkWithSite
-	73,  // 161: plugins.LibraryQuery.QueryWorks:output_type -> plugins.QueryWorksResponse
-	75,  // 162: plugins.LibraryQuery.ListResourcesByWorkId:output_type -> plugins.ListResourcesByWorkIdResponse
-	7,   // 163: plugins.LibraryQuery.GetLocalAuthorById:output_type -> plugins.LocalAuthorDTO
-	80,  // 164: plugins.LibraryQuery.QueryLocalAuthors:output_type -> plugins.QueryLocalAuthorsResponse
-	82,  // 165: plugins.LibraryQuery.GetSiteAuthorBySiteKey:output_type -> plugins.SiteAuthorInfo
-	84,  // 166: plugins.LibraryQuery.QuerySiteAuthors:output_type -> plugins.QuerySiteAuthorsResponse
-	88,  // 167: plugins.LibraryQuery.ListAuthorsByWorkId:output_type -> plugins.ListAuthorsByWorkIdResponse
-	8,   // 168: plugins.LibraryQuery.GetLocalTagById:output_type -> plugins.LocalTagDTO
-	91,  // 169: plugins.LibraryQuery.QueryLocalTags:output_type -> plugins.QueryLocalTagsResponse
-	93,  // 170: plugins.LibraryQuery.GetSiteTagBySiteKey:output_type -> plugins.SiteTagInfo
-	95,  // 171: plugins.LibraryQuery.QuerySiteTags:output_type -> plugins.QuerySiteTagsResponse
-	99,  // 172: plugins.LibraryQuery.ListTagsByWorkId:output_type -> plugins.ListTagsByWorkIdResponse
-	5,   // 173: plugins.LibraryQuery.GetWorkSetById:output_type -> plugins.WorkSet
-	5,   // 174: plugins.LibraryQuery.GetWorkSetBySiteKey:output_type -> plugins.WorkSet
-	103, // 175: plugins.LibraryQuery.ListWorkSetsByWorkId:output_type -> plugins.ListWorkSetsByWorkIdResponse
-	105, // 176: plugins.LibraryQuery.ListParentWorkSets:output_type -> plugins.ListParentWorkSetsResponse
-	107, // 177: plugins.LibraryQuery.ListChildWorkSets:output_type -> plugins.ListChildWorkSetsResponse
-	110, // 178: plugins.LibraryQuery.QueryLocalWorkSets:output_type -> plugins.QueryLocalWorkSetsResponse
-	111, // 179: plugins.LibraryQuery.ListSites:output_type -> plugins.ListSitesResponse
-	112, // 180: plugins.LibraryQuery.ListResourceTypes:output_type -> plugins.ListResourceTypesResponse
-	116, // 181: plugins.LibraryQuery.GetWorkDir:output_type -> plugins.GetWorkDirResponse
-	118, // 182: plugins.SiteAuthorFetchService.FetchSiteAuthorInfo:output_type -> plugins.AuthorInfoChunk
-	130, // [130:183] is the sub-list for method output_type
-	77,  // [77:130] is the sub-list for method input_type
-	77,  // [77:77] is the sub-list for extension type_name
-	77,  // [77:77] is the sub-list for extension extendee
-	0,   // [0:77] is the sub-list for field type_name
+	13,  // 17: plugins.TaskChildrenBatch.items:type_name -> plugins.TaskCreateChildResponse
+	4,   // 18: plugins.CreateWorkInfoRequest.task:type_name -> plugins.Task
+	4,   // 19: plugins.StartRequest.task:type_name -> plugins.Task
+	4,   // 20: plugins.RetryRequest.task:type_name -> plugins.Task
+	16,  // 21: plugins.TaskResParamMessage.param:type_name -> plugins.TaskResParam
+	4,   // 22: plugins.TaskResumeParam.task:type_name -> plugins.Task
+	36,  // 23: plugins.TaskResumeParam.streamOffsets:type_name -> plugins.StoreResumeOffset
+	35,  // 24: plugins.TaskResumeParamMessage.param:type_name -> plugins.TaskResumeParam
+	15,  // 25: plugins.StreamChunk.workResponse:type_name -> plugins.WorkResponse
+	43,  // 26: plugins.StreamChunk.specs:type_name -> plugins.StoreSpecs
+	3,   // 27: plugins.StreamChunk.heartbeat:type_name -> plugins.Heartbeat
+	32,  // 28: plugins.StartFrame.start:type_name -> plugins.StartRequest
+	41,  // 29: plugins.StartFrame.pull:type_name -> plugins.PullRequest
+	37,  // 30: plugins.ResumeFrame.resume:type_name -> plugins.TaskResumeParamMessage
+	41,  // 31: plugins.ResumeFrame.pull:type_name -> plugins.PullRequest
+	42,  // 32: plugins.StoreSpecs.items:type_name -> plugins.StoreSpecMeta
+	14,  // 33: plugins.SubmitFrame.task:type_name -> plugins.TaskCreateResponse
+	30,  // 34: plugins.SubmitFrame.batch:type_name -> plugins.TaskChildrenBatch
+	3,   // 35: plugins.SubmitFrame.heartbeat:type_name -> plugins.Heartbeat
+	1,   // 36: plugins.SubmitFrame.end:type_name -> plugins.SubmitEnd
+	46,  // 37: plugins.SubmitReceipt.items:type_name -> plugins.SubmitItemResult
+	125, // 38: plugins.AllStorageValuesResponse.values:type_name -> plugins.AllStorageValuesResponse.ValuesEntry
+	55,  // 39: plugins.PreferenceEntryRequest.value:type_name -> plugins.PreferenceValue
+	55,  // 40: plugins.PreferenceGetResponse.value:type_name -> plugins.PreferenceValue
+	5,   // 41: plugins.WorkWithSite.work:type_name -> plugins.Work
+	7,   // 42: plugins.WorkWithSite.site:type_name -> plugins.SiteDTO
+	71,  // 43: plugins.QueryWorksRequest.page:type_name -> plugins.PageRequest
+	75,  // 44: plugins.QueryWorksResponse.items:type_name -> plugins.WorkWithSite
+	72,  // 45: plugins.QueryWorksResponse.page:type_name -> plugins.PageInfo
+	80,  // 46: plugins.ListResourcesByWorkIdResponse.items:type_name -> plugins.ResourceInfo
+	81,  // 47: plugins.ResourceInfo.stores:type_name -> plugins.StoreInfo
+	71,  // 48: plugins.QueryLocalAuthorsRequest.page:type_name -> plugins.PageRequest
+	8,   // 49: plugins.QueryLocalAuthorsResponse.items:type_name -> plugins.LocalAuthorDTO
+	72,  // 50: plugins.QueryLocalAuthorsResponse.page:type_name -> plugins.PageInfo
+	71,  // 51: plugins.QuerySiteAuthorsRequest.page:type_name -> plugins.PageRequest
+	86,  // 52: plugins.QuerySiteAuthorsResponse.items:type_name -> plugins.SiteAuthorInfo
+	72,  // 53: plugins.QuerySiteAuthorsResponse.page:type_name -> plugins.PageInfo
+	8,   // 54: plugins.WorkLocalAuthorEntry.author:type_name -> plugins.LocalAuthorDTO
+	86,  // 55: plugins.WorkSiteAuthorEntry.author:type_name -> plugins.SiteAuthorInfo
+	90,  // 56: plugins.ListAuthorsByWorkIdResponse.local_authors:type_name -> plugins.WorkLocalAuthorEntry
+	91,  // 57: plugins.ListAuthorsByWorkIdResponse.site_authors:type_name -> plugins.WorkSiteAuthorEntry
+	71,  // 58: plugins.QueryLocalTagsRequest.page:type_name -> plugins.PageRequest
+	9,   // 59: plugins.QueryLocalTagsResponse.items:type_name -> plugins.LocalTagDTO
+	72,  // 60: plugins.QueryLocalTagsResponse.page:type_name -> plugins.PageInfo
+	71,  // 61: plugins.QuerySiteTagsRequest.page:type_name -> plugins.PageRequest
+	97,  // 62: plugins.QuerySiteTagsResponse.items:type_name -> plugins.SiteTagInfo
+	72,  // 63: plugins.QuerySiteTagsResponse.page:type_name -> plugins.PageInfo
+	9,   // 64: plugins.WorkLocalTagEntry.tag:type_name -> plugins.LocalTagDTO
+	97,  // 65: plugins.WorkSiteTagEntry.tag:type_name -> plugins.SiteTagInfo
+	101, // 66: plugins.ListTagsByWorkIdResponse.local_tags:type_name -> plugins.WorkLocalTagEntry
+	102, // 67: plugins.ListTagsByWorkIdResponse.site_tags:type_name -> plugins.WorkSiteTagEntry
+	6,   // 68: plugins.ListWorkSetsByWorkIdResponse.items:type_name -> plugins.WorkSet
+	6,   // 69: plugins.ListParentWorkSetsResponse.items:type_name -> plugins.WorkSet
+	6,   // 70: plugins.ListChildWorkSetsResponse.items:type_name -> plugins.WorkSet
+	71,  // 71: plugins.QueryLocalWorkSetsRequest.page:type_name -> plugins.PageRequest
+	113, // 72: plugins.QueryLocalWorkSetsResponse.items:type_name -> plugins.WorkSetNameEntry
+	72,  // 73: plugins.QueryLocalWorkSetsResponse.page:type_name -> plugins.PageInfo
+	7,   // 74: plugins.ListSitesResponse.items:type_name -> plugins.SiteDTO
+	117, // 75: plugins.ListResourceTypesResponse.items:type_name -> plugins.ResourceTypeSpec
+	118, // 76: plugins.ResourceTypeSpec.roles:type_name -> plugins.StoreRoleSpec
+	126, // 77: plugins.ResourceTypeSpec.store_standards:type_name -> plugins.ResourceTypeSpec.StoreStandardsEntry
+	123, // 78: plugins.AuthorInfoChunk.meta:type_name -> plugins.AuthorInfoMeta
+	124, // 79: plugins.AuthorInfoChunk.resource:type_name -> plugins.AuthorResourceData
+	51,  // 80: plugins.AllStorageValuesResponse.ValuesEntry.value:type_name -> plugins.StorageValue
+	119, // 81: plugins.ResourceTypeSpec.StoreStandardsEntry.value:type_name -> plugins.StoreStandard
+	17,  // 82: plugins.PluginLifecycle.Activate:input_type -> plugins.ActivateRequest
+	2,   // 83: plugins.PluginLifecycle.Shutdown:input_type -> plugins.Empty
+	19,  // 84: plugins.PluginLifecycle.SettingChanged:input_type -> plugins.SettingChangedRequest
+	26,  // 85: plugins.WorkFetchService.Create:input_type -> plugins.CreateRequest
+	31,  // 86: plugins.WorkFetchService.CreateWorkInfo:input_type -> plugins.CreateWorkInfoRequest
+	39,  // 87: plugins.WorkFetchService.Start:input_type -> plugins.StartFrame
+	33,  // 88: plugins.WorkFetchService.Retry:input_type -> plugins.RetryRequest
+	34,  // 89: plugins.WorkFetchService.Pause:input_type -> plugins.TaskResParamMessage
+	34,  // 90: plugins.WorkFetchService.Stop:input_type -> plugins.TaskResParamMessage
+	40,  // 91: plugins.WorkFetchService.Resume:input_type -> plugins.ResumeFrame
+	20,  // 92: plugins.WorkFetchService.QueryWorkSetOrder:input_type -> plugins.QueryWorkSetOrderRequest
+	23,  // 93: plugins.WorkFetchService.QueryWorkSetRelations:input_type -> plugins.QueryWorkSetRelationsRequest
+	44,  // 94: plugins.SiteBrowserService.Open:input_type -> plugins.BrowserRequest
+	44,  // 95: plugins.SiteBrowserService.Close:input_type -> plugins.BrowserRequest
+	45,  // 96: plugins.HostService.SubmitTasks:input_type -> plugins.SubmitFrame
+	50,  // 97: plugins.HostService.GetValue:input_type -> plugins.StorageKeyRequest
+	53,  // 98: plugins.HostService.SetValue:input_type -> plugins.StorageEntryRequest
+	53,  // 99: plugins.HostService.SetValueEncrypted:input_type -> plugins.StorageEntryRequest
+	50,  // 100: plugins.HostService.DeleteValue:input_type -> plugins.StorageKeyRequest
+	2,   // 101: plugins.HostService.GetAllValues:input_type -> plugins.Empty
+	56,  // 102: plugins.HostService.GetPreference:input_type -> plugins.PreferenceKeyRequest
+	57,  // 103: plugins.HostService.SetPreference:input_type -> plugins.PreferenceEntryRequest
+	2,   // 104: plugins.HostService.ListMyPreferences:input_type -> plugins.Empty
+	60,  // 105: plugins.HostService.ResolveProxy:input_type -> plugins.ResolveProxyRequest
+	62,  // 106: plugins.HostService.CreateTask:input_type -> plugins.CreateTaskRequest
+	64,  // 107: plugins.HostService.GetPluginRoot:input_type -> plugins.GetPluginRootRequest
+	66,  // 108: plugins.HostService.Log:input_type -> plugins.LogRequest
+	67,  // 109: plugins.HostService.PublishToFrontend:input_type -> plugins.PublishToFrontendRequest
+	68,  // 110: plugins.HostService.SubscribeFrontend:input_type -> plugins.SubscribeFrontendRequest
+	70,  // 111: plugins.HostService.UnsubscribeFrontend:input_type -> plugins.UnsubscribeFrontendRequest
+	73,  // 112: plugins.LibraryQuery.GetWorkById:input_type -> plugins.GetWorkByIdRequest
+	74,  // 113: plugins.LibraryQuery.GetWorkBySiteKey:input_type -> plugins.GetWorkBySiteKeyRequest
+	76,  // 114: plugins.LibraryQuery.QueryWorks:input_type -> plugins.QueryWorksRequest
+	78,  // 115: plugins.LibraryQuery.ListResourcesByWorkId:input_type -> plugins.ListResourcesByWorkIdRequest
+	82,  // 116: plugins.LibraryQuery.GetLocalAuthorById:input_type -> plugins.GetLocalAuthorByIdRequest
+	83,  // 117: plugins.LibraryQuery.QueryLocalAuthors:input_type -> plugins.QueryLocalAuthorsRequest
+	85,  // 118: plugins.LibraryQuery.GetSiteAuthorBySiteKey:input_type -> plugins.GetSiteAuthorBySiteKeyRequest
+	87,  // 119: plugins.LibraryQuery.QuerySiteAuthors:input_type -> plugins.QuerySiteAuthorsRequest
+	89,  // 120: plugins.LibraryQuery.ListAuthorsByWorkId:input_type -> plugins.ListAuthorsByWorkIdRequest
+	93,  // 121: plugins.LibraryQuery.GetLocalTagById:input_type -> plugins.GetLocalTagByIdRequest
+	94,  // 122: plugins.LibraryQuery.QueryLocalTags:input_type -> plugins.QueryLocalTagsRequest
+	96,  // 123: plugins.LibraryQuery.GetSiteTagBySiteKey:input_type -> plugins.GetSiteTagBySiteKeyRequest
+	98,  // 124: plugins.LibraryQuery.QuerySiteTags:input_type -> plugins.QuerySiteTagsRequest
+	100, // 125: plugins.LibraryQuery.ListTagsByWorkId:input_type -> plugins.ListTagsByWorkIdRequest
+	104, // 126: plugins.LibraryQuery.GetWorkSetById:input_type -> plugins.GetWorkSetByIdRequest
+	105, // 127: plugins.LibraryQuery.GetWorkSetBySiteKey:input_type -> plugins.GetWorkSetBySiteKeyRequest
+	106, // 128: plugins.LibraryQuery.ListWorkSetsByWorkId:input_type -> plugins.ListWorkSetsByWorkIdRequest
+	108, // 129: plugins.LibraryQuery.ListParentWorkSets:input_type -> plugins.ListParentWorkSetsRequest
+	110, // 130: plugins.LibraryQuery.ListChildWorkSets:input_type -> plugins.ListChildWorkSetsRequest
+	112, // 131: plugins.LibraryQuery.QueryLocalWorkSets:input_type -> plugins.QueryLocalWorkSetsRequest
+	2,   // 132: plugins.LibraryQuery.ListSites:input_type -> plugins.Empty
+	2,   // 133: plugins.LibraryQuery.ListResourceTypes:input_type -> plugins.Empty
+	2,   // 134: plugins.LibraryQuery.GetWorkDir:input_type -> plugins.Empty
+	121, // 135: plugins.SiteAuthorFetchService.FetchSiteAuthorInfo:input_type -> plugins.FetchSiteAuthorInfoRequest
+	18,  // 136: plugins.PluginLifecycle.Activate:output_type -> plugins.ActivateResponse
+	2,   // 137: plugins.PluginLifecycle.Shutdown:output_type -> plugins.Empty
+	2,   // 138: plugins.PluginLifecycle.SettingChanged:output_type -> plugins.Empty
+	27,  // 139: plugins.WorkFetchService.Create:output_type -> plugins.CreateChunk
+	15,  // 140: plugins.WorkFetchService.CreateWorkInfo:output_type -> plugins.WorkResponse
+	38,  // 141: plugins.WorkFetchService.Start:output_type -> plugins.StreamChunk
+	15,  // 142: plugins.WorkFetchService.Retry:output_type -> plugins.WorkResponse
+	2,   // 143: plugins.WorkFetchService.Pause:output_type -> plugins.Empty
+	2,   // 144: plugins.WorkFetchService.Stop:output_type -> plugins.Empty
+	38,  // 145: plugins.WorkFetchService.Resume:output_type -> plugins.StreamChunk
+	21,  // 146: plugins.WorkFetchService.QueryWorkSetOrder:output_type -> plugins.QueryWorkSetOrderResponse
+	24,  // 147: plugins.WorkFetchService.QueryWorkSetRelations:output_type -> plugins.QueryWorkSetRelationsResponse
+	2,   // 148: plugins.SiteBrowserService.Open:output_type -> plugins.Empty
+	2,   // 149: plugins.SiteBrowserService.Close:output_type -> plugins.Empty
+	47,  // 150: plugins.HostService.SubmitTasks:output_type -> plugins.SubmitReceipt
+	52,  // 151: plugins.HostService.GetValue:output_type -> plugins.StorageValueResponse
+	2,   // 152: plugins.HostService.SetValue:output_type -> plugins.Empty
+	2,   // 153: plugins.HostService.SetValueEncrypted:output_type -> plugins.Empty
+	2,   // 154: plugins.HostService.DeleteValue:output_type -> plugins.Empty
+	54,  // 155: plugins.HostService.GetAllValues:output_type -> plugins.AllStorageValuesResponse
+	58,  // 156: plugins.HostService.GetPreference:output_type -> plugins.PreferenceGetResponse
+	2,   // 157: plugins.HostService.SetPreference:output_type -> plugins.Empty
+	59,  // 158: plugins.HostService.ListMyPreferences:output_type -> plugins.PreferenceListResponse
+	61,  // 159: plugins.HostService.ResolveProxy:output_type -> plugins.ResolveProxyResponse
+	63,  // 160: plugins.HostService.CreateTask:output_type -> plugins.CreateTaskResponse
+	65,  // 161: plugins.HostService.GetPluginRoot:output_type -> plugins.GetPluginRootResponse
+	2,   // 162: plugins.HostService.Log:output_type -> plugins.Empty
+	2,   // 163: plugins.HostService.PublishToFrontend:output_type -> plugins.Empty
+	69,  // 164: plugins.HostService.SubscribeFrontend:output_type -> plugins.FrontendMessage
+	2,   // 165: plugins.HostService.UnsubscribeFrontend:output_type -> plugins.Empty
+	75,  // 166: plugins.LibraryQuery.GetWorkById:output_type -> plugins.WorkWithSite
+	75,  // 167: plugins.LibraryQuery.GetWorkBySiteKey:output_type -> plugins.WorkWithSite
+	77,  // 168: plugins.LibraryQuery.QueryWorks:output_type -> plugins.QueryWorksResponse
+	79,  // 169: plugins.LibraryQuery.ListResourcesByWorkId:output_type -> plugins.ListResourcesByWorkIdResponse
+	8,   // 170: plugins.LibraryQuery.GetLocalAuthorById:output_type -> plugins.LocalAuthorDTO
+	84,  // 171: plugins.LibraryQuery.QueryLocalAuthors:output_type -> plugins.QueryLocalAuthorsResponse
+	86,  // 172: plugins.LibraryQuery.GetSiteAuthorBySiteKey:output_type -> plugins.SiteAuthorInfo
+	88,  // 173: plugins.LibraryQuery.QuerySiteAuthors:output_type -> plugins.QuerySiteAuthorsResponse
+	92,  // 174: plugins.LibraryQuery.ListAuthorsByWorkId:output_type -> plugins.ListAuthorsByWorkIdResponse
+	9,   // 175: plugins.LibraryQuery.GetLocalTagById:output_type -> plugins.LocalTagDTO
+	95,  // 176: plugins.LibraryQuery.QueryLocalTags:output_type -> plugins.QueryLocalTagsResponse
+	97,  // 177: plugins.LibraryQuery.GetSiteTagBySiteKey:output_type -> plugins.SiteTagInfo
+	99,  // 178: plugins.LibraryQuery.QuerySiteTags:output_type -> plugins.QuerySiteTagsResponse
+	103, // 179: plugins.LibraryQuery.ListTagsByWorkId:output_type -> plugins.ListTagsByWorkIdResponse
+	6,   // 180: plugins.LibraryQuery.GetWorkSetById:output_type -> plugins.WorkSet
+	6,   // 181: plugins.LibraryQuery.GetWorkSetBySiteKey:output_type -> plugins.WorkSet
+	107, // 182: plugins.LibraryQuery.ListWorkSetsByWorkId:output_type -> plugins.ListWorkSetsByWorkIdResponse
+	109, // 183: plugins.LibraryQuery.ListParentWorkSets:output_type -> plugins.ListParentWorkSetsResponse
+	111, // 184: plugins.LibraryQuery.ListChildWorkSets:output_type -> plugins.ListChildWorkSetsResponse
+	114, // 185: plugins.LibraryQuery.QueryLocalWorkSets:output_type -> plugins.QueryLocalWorkSetsResponse
+	115, // 186: plugins.LibraryQuery.ListSites:output_type -> plugins.ListSitesResponse
+	116, // 187: plugins.LibraryQuery.ListResourceTypes:output_type -> plugins.ListResourceTypesResponse
+	120, // 188: plugins.LibraryQuery.GetWorkDir:output_type -> plugins.GetWorkDirResponse
+	122, // 189: plugins.SiteAuthorFetchService.FetchSiteAuthorInfo:output_type -> plugins.AuthorInfoChunk
+	136, // [136:190] is the sub-list for method output_type
+	82,  // [82:136] is the sub-list for method input_type
+	82,  // [82:82] is the sub-list for extension type_name
+	82,  // [82:82] is the sub-list for extension extendee
+	0,   // [0:82] is the sub-list for field type_name
 }
 
 func init() { file_plugin_proto_init() }
@@ -8584,11 +8947,18 @@ func file_plugin_proto_init() {
 		(*ResumeFrame_Pull)(nil),
 	}
 	file_plugin_proto_msgTypes[40].OneofWrappers = []any{}
-	file_plugin_proto_msgTypes[75].OneofWrappers = []any{}
-	file_plugin_proto_msgTypes[76].OneofWrappers = []any{}
-	file_plugin_proto_msgTypes[81].OneofWrappers = []any{}
-	file_plugin_proto_msgTypes[92].OneofWrappers = []any{}
-	file_plugin_proto_msgTypes[117].OneofWrappers = []any{
+	file_plugin_proto_msgTypes[43].OneofWrappers = []any{
+		(*SubmitFrame_ExtensionId)(nil),
+		(*SubmitFrame_Task)(nil),
+		(*SubmitFrame_Batch)(nil),
+		(*SubmitFrame_Heartbeat)(nil),
+		(*SubmitFrame_End)(nil),
+	}
+	file_plugin_proto_msgTypes[78].OneofWrappers = []any{}
+	file_plugin_proto_msgTypes[79].OneofWrappers = []any{}
+	file_plugin_proto_msgTypes[84].OneofWrappers = []any{}
+	file_plugin_proto_msgTypes[95].OneofWrappers = []any{}
+	file_plugin_proto_msgTypes[120].OneofWrappers = []any{
 		(*AuthorInfoChunk_Meta)(nil),
 		(*AuthorInfoChunk_Resource)(nil),
 	}
@@ -8597,8 +8967,8 @@ func file_plugin_proto_init() {
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_plugin_proto_rawDesc), len(file_plugin_proto_rawDesc)),
-			NumEnums:      1,
-			NumMessages:   122,
+			NumEnums:      2,
+			NumMessages:   125,
 			NumExtensions: 0,
 			NumServices:   6,
 		},

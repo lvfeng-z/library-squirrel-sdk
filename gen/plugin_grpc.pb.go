@@ -739,6 +739,7 @@ var SiteBrowserService_ServiceDesc = grpc.ServiceDesc{
 }
 
 const (
+	HostService_SubmitTasks_FullMethodName         = "/plugins.HostService/SubmitTasks"
 	HostService_GetValue_FullMethodName            = "/plugins.HostService/GetValue"
 	HostService_SetValue_FullMethodName            = "/plugins.HostService/SetValue"
 	HostService_SetValueEncrypted_FullMethodName   = "/plugins.HostService/SetValueEncrypted"
@@ -760,6 +761,7 @@ const (
 //
 // For semantics around ctx use and closing/ending streaming RPCs, please refer to https://pkg.go.dev/google.golang.org/grpc/?tab=doc#ClientConn.NewStream.
 type HostServiceClient interface {
+	SubmitTasks(ctx context.Context, opts ...grpc.CallOption) (grpc.ClientStreamingClient[SubmitFrame, SubmitReceipt], error)
 	// 插件自存信息（统一 KV 存储，取代临时 plugin_data 与 secure_storage）
 	GetValue(ctx context.Context, in *StorageKeyRequest, opts ...grpc.CallOption) (*StorageValueResponse, error)
 	SetValue(ctx context.Context, in *StorageEntryRequest, opts ...grpc.CallOption) (*Empty, error)
@@ -795,6 +797,19 @@ type hostServiceClient struct {
 func NewHostServiceClient(cc grpc.ClientConnInterface) HostServiceClient {
 	return &hostServiceClient{cc}
 }
+
+func (c *hostServiceClient) SubmitTasks(ctx context.Context, opts ...grpc.CallOption) (grpc.ClientStreamingClient[SubmitFrame, SubmitReceipt], error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	stream, err := c.cc.NewStream(ctx, &HostService_ServiceDesc.Streams[0], HostService_SubmitTasks_FullMethodName, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	x := &grpc.GenericClientStream[SubmitFrame, SubmitReceipt]{ClientStream: stream}
+	return x, nil
+}
+
+// This type alias is provided for backwards compatibility with existing code that references the prior non-generic stream type by name.
+type HostService_SubmitTasksClient = grpc.ClientStreamingClient[SubmitFrame, SubmitReceipt]
 
 func (c *hostServiceClient) GetValue(ctx context.Context, in *StorageKeyRequest, opts ...grpc.CallOption) (*StorageValueResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
@@ -928,7 +943,7 @@ func (c *hostServiceClient) PublishToFrontend(ctx context.Context, in *PublishTo
 
 func (c *hostServiceClient) SubscribeFrontend(ctx context.Context, in *SubscribeFrontendRequest, opts ...grpc.CallOption) (grpc.ServerStreamingClient[FrontendMessage], error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	stream, err := c.cc.NewStream(ctx, &HostService_ServiceDesc.Streams[0], HostService_SubscribeFrontend_FullMethodName, cOpts...)
+	stream, err := c.cc.NewStream(ctx, &HostService_ServiceDesc.Streams[1], HostService_SubscribeFrontend_FullMethodName, cOpts...)
 	if err != nil {
 		return nil, err
 	}
@@ -959,6 +974,7 @@ func (c *hostServiceClient) UnsubscribeFrontend(ctx context.Context, in *Unsubsc
 // All implementations must embed UnimplementedHostServiceServer
 // for forward compatibility.
 type HostServiceServer interface {
+	SubmitTasks(grpc.ClientStreamingServer[SubmitFrame, SubmitReceipt]) error
 	// 插件自存信息（统一 KV 存储，取代临时 plugin_data 与 secure_storage）
 	GetValue(context.Context, *StorageKeyRequest) (*StorageValueResponse, error)
 	SetValue(context.Context, *StorageEntryRequest) (*Empty, error)
@@ -995,6 +1011,9 @@ type HostServiceServer interface {
 // pointer dereference when methods are called.
 type UnimplementedHostServiceServer struct{}
 
+func (UnimplementedHostServiceServer) SubmitTasks(grpc.ClientStreamingServer[SubmitFrame, SubmitReceipt]) error {
+	return status.Error(codes.Unimplemented, "method SubmitTasks not implemented")
+}
 func (UnimplementedHostServiceServer) GetValue(context.Context, *StorageKeyRequest) (*StorageValueResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method GetValue not implemented")
 }
@@ -1060,6 +1079,13 @@ func RegisterHostServiceServer(s grpc.ServiceRegistrar, srv HostServiceServer) {
 	}
 	s.RegisterService(&HostService_ServiceDesc, srv)
 }
+
+func _HostService_SubmitTasks_Handler(srv interface{}, stream grpc.ServerStream) error {
+	return srv.(HostServiceServer).SubmitTasks(&grpc.GenericServerStream[SubmitFrame, SubmitReceipt]{ServerStream: stream})
+}
+
+// This type alias is provided for backwards compatibility with existing code that references the prior non-generic stream type by name.
+type HostService_SubmitTasksServer = grpc.ClientStreamingServer[SubmitFrame, SubmitReceipt]
 
 func _HostService_GetValue_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(StorageKeyRequest)
@@ -1389,6 +1415,11 @@ var HostService_ServiceDesc = grpc.ServiceDesc{
 		},
 	},
 	Streams: []grpc.StreamDesc{
+		{
+			StreamName:    "SubmitTasks",
+			Handler:       _HostService_SubmitTasks_Handler,
+			ClientStreams: true,
+		},
 		{
 			StreamName:    "SubscribeFrontend",
 			Handler:       _HostService_SubscribeFrontend_Handler,

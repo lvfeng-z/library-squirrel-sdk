@@ -3,6 +3,10 @@ package transport
 import (
 	"context"
 	"fmt"
+	"github.com/lvfeng-z/library-squirrel-sdk/liveness"
+	"io"
+	"strings"
+	"time"
 
 	"github.com/hashicorp/go-plugin"
 	"google.golang.org/grpc"
@@ -13,8 +17,151 @@ import (
 	"github.com/lvfeng-z/library-squirrel-sdk/gen"
 )
 
+// SubmitTasks 接收有界流。终态先于通道关闭发布，清理结束才回执。
+func (s *HostServiceServer) SubmitTasks(stream grpc.ClientStreamingServer[gen.SubmitFrame, gen.SubmitReceipt]) error {
+	reject := func(reason string) error {
+		return stream.SendAndClose(&dto.SubmitReceipt{State: dto.SubmitRejected, Detail: reason})
+	}
+	select {
+	case s.submissions <- struct{}{}:
+		defer func() { <-s.submissions }()
+	default:
+		return reject("并发提交已满")
+	}
+	ctx := stream.Context()
+	type incoming struct {
+		frame *gen.SubmitFrame
+		err   error
+	}
+	received := make(chan incoming)
+	go func() {
+		for {
+			f, err := stream.Recv()
+			select {
+			case received <- incoming{f, err}:
+			case <-ctx.Done():
+				return
+			}
+			if err != nil {
+				return
+			}
+		}
+	}()
+	var active func() bool
+	receive := func() (f *gen.SubmitFrame, err error) {
+		timer := time.NewTimer(s.submitIdle)
+		defer timer.Stop()
+		tick := time.NewTicker(time.Second)
+		defer tick.Stop()
+		for {
+			select {
+			case <-ctx.Done():
+				return nil, ctx.Err()
+			case <-timer.C:
+				return nil, fmt.Errorf("提交空闲超时")
+			case <-tick.C:
+			case r := <-received:
+				if active == nil || active() {
+					return r.frame, r.err
+				}
+			}
+			if active != nil && !active() {
+				return nil, fmt.Errorf("条目已停用")
+			}
+		}
+	}
+	first, err := receive()
+	if err != nil || first.GetExtensionId() == "" || first.ItemId != "" || s.deps.ResolveSubmit == nil {
+		return reject("提交入口无效")
+	}
+	consume, active := s.deps.ResolveSubmit(first.GetExtensionId())
+	if consume == nil || active == nil || !active() {
+		return reject("作品拉取条目未声明、未启用或不可用")
+	}
+	items := make(chan *dto.CreateStreamItem)
+	outcome := &dto.SubmitOutcome{IDs: map[int]string{}}
+	result := make(chan *dto.SubmitReceipt, 1)
+	go func() { result <- consume(ctx, items, outcome) }()
+	ids := map[string]bool{}
+	parents := map[string]string{}
+	closed := map[string]bool{}
+	index := 0
+	pump := func() string {
+		for {
+			f, e := receive()
+			if e != nil {
+				return "提交中断或缺少终态: " + e.Error()
+			}
+			id := f.ItemId
+			var item *dto.CreateStreamItem
+			switch {
+			case f.GetHeartbeat() != nil && id == "":
+				continue
+			case f.GetEnd() != 0 && id == "":
+				if _, e = receive(); e != io.EOF {
+					return "终态后未正常关闭"
+				}
+				switch f.GetEnd() {
+				case gen.SubmitEnd_COMPLETE:
+					if index == 0 {
+						return "空提交"
+					}
+					return ""
+				case gen.SubmitEnd_CANCELLED:
+					outcome.Cancelled = true
+					return ""
+				case gen.SubmitEnd_FAILED:
+					return "任务生成失败"
+				default:
+					return "非法终态"
+				}
+			case f.GetTask() != nil:
+				t := f.GetTask()
+				index++
+				if strings.TrimSpace(id) == "" || len(id) > dto.MaxSubmitIDBytes {
+					return "提交项标识无效"
+				}
+				key := t.PluginTaskId
+				if prev, ok := parents[key]; ok {
+					if prev != id || closed[key] || len(t.Children) == 0 {
+						return "父任务续块错误"
+					}
+				} else {
+					if ids[id] || len(ids) >= dto.MaxSubmitItems {
+						return "提交项重复或超限"
+					}
+					ids[id] = true
+					outcome.IDs[index] = id
+					if len(t.Children) > 0 && key != "" {
+						parents[key] = id
+					}
+				}
+				item = dto.TaskItem(t)
+			case f.GetBatch() != nil:
+				b := f.GetBatch()
+				if parents[b.PluginTaskId] == "" || parents[b.PluginTaskId] != id || closed[b.PluginTaskId] {
+					return "无效子批次"
+				}
+				closed[b.PluginTaskId] = b.Last
+				item = dto.ChildrenBatchItem(b.PluginTaskId, b.Items, b.Last)
+			default:
+				return "非法提交帧"
+			}
+			select {
+			case items <- item:
+			case <-ctx.Done():
+				return "提交中断"
+			}
+		}
+	}
+	outcome.Failure = pump()
+	close(items)
+	return stream.SendAndClose(<-result)
+}
+
 // HostDeps 主程序侧提供给 HostService / LibraryQuery 的依赖
 type HostDeps struct {
+	ResolveSubmit dto.SubmitResolver
 	dto.StorageProvider
 	dto.PluginRootProvider
 	dto.TaskCreateProvider
@@ -27,13 +174,15 @@ type HostDeps struct {
 
 // HostServiceServer HostService 的 gRPC 服务端实现
 type HostServiceServer struct {
+	submitIdle  time.Duration
+	submissions chan struct{}
 	gen.UnimplementedHostServiceServer
 	deps HostDeps
 }
 
 // NewHostServiceServer 创建 HostService gRPC 服务端
 func NewHostServiceServer(deps HostDeps) *HostServiceServer {
-	return &HostServiceServer{deps: deps}
+	return &HostServiceServer{deps: deps, submissions: make(chan struct{}, 4), submitIdle: liveness.ReaderIdleTimeout}
 }
 
 // RegisterHostService 将 HostService 与 LibraryQuery 注册到 gRPC server

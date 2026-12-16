@@ -44,7 +44,7 @@ var (
 
 // CallCategory 调用类别：按「调用在等什么」归类的封闭词汇，是两张归类表的值。
 // 时限只经类别在本文件集中定义；不设总时限的类别（流式与建任务）Timeout() 为 0
-//——流式链路按 ReaderIdleTimeout（keepalive.go）判两块间隔、HeartbeatInterval 保活，
+// ——流式链路按 ReaderIdleTimeout（keepalive.go）判两块间隔、HeartbeatInterval 保活，
 // 不由本表管。
 type CallCategory int
 
@@ -147,6 +147,7 @@ var pluginToHostMethodClasses = map[string]methodClass{
 	// ===== 类别六：日志上报（1 个）=====
 	"/plugins.HostService/Log": {category: CategoryLogReport},
 	// ===== 不设总时限（2 个）=====
+	"/plugins.HostService/SubmitTasks":       {category: CategoryLongStream, exempt: "插件发送心跳，宿主按 ReaderIdleTimeout 检测空闲"},
 	"/plugins.HostService/CreateTask":        {category: CategoryCreateTask, exempt: "决策2：同步覆盖本地导入工作台的整条任务创建流（实测 310 秒到 38 分钟），任何固定时限都会误杀；判活由主程序侧任务创建流的空闲窗承担"},
 	"/plugins.HostService/SubscribeFrontend": {category: CategoryLongSubscription, exempt: "长连接订阅：建立后一直保持，由退订或取消结束；流不经一元拦截器"},
 }
@@ -179,7 +180,7 @@ var hostToPluginMethodClasses = map[string]methodClass{
 
 // HostDialOptions 返回插件回拨主程序（go-plugin GRPCBroker 的 DialWithOptions）时
 // 注入的 gRPC dial options：内含一问一答式调用的默认时限拦截器，插件作者无感知
-//（PluginContext 方法签名不变）。生产接线点：transport/plugin_server.go 激活处理器
+// （PluginContext 方法签名不变）。生产接线点：transport/plugin_server.go 激活处理器
 // 里对宿主服务的拨号。
 func HostDialOptions() []grpc.DialOption {
 	return []grpc.DialOption{
